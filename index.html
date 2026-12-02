@@ -3,16 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>AION2 日課・週課マネージャー</title>
-    <!-- ==========================================
-         【先生からの道しるべ】
-         ここから下は、アプリの見た目を整える「CSS」だよ。
-         文字の色やボタンの形など、キミのアプリを可愛く、
-         かっこよく飾るための大切なお洋服のようなものね。
-    ========================================= -->
     <style>
-        /* =========================================
-           テーマ別 CSS変数定義 (v2.1維持)
-        ========================================= */
         :root { --cell-w: 45px; --clock-size: 16px; --away-font-size: 60px; }
         
         body.theme-cyber {
@@ -70,9 +61,7 @@
             --undo-text: #d4af37; --undo-border: rgba(212, 175, 55, 0.5); --redo-text: #a8b0c3; --redo-border: rgba(168, 176, 195, 0.5);
             --wrapper-radius: 2px; --wrapper-border: 2px solid #635036; --wrapper-shadow: 0 4px 10px rgba(0,0,0,0.8);
         }
-        /* =========================================
-           マウスホバー時のセル強調エフェクト
-        ========================================= */
+
         .clickable-cell:hover {
             background-image: linear-gradient(rgba(255,255,255,0.1), rgba(255,255,255,0.1));
             box-shadow: inset 0 0 0 1px var(--accent), inset 0 0 12px var(--glow-color) !important;
@@ -96,11 +85,9 @@
             box-shadow: inset 0 0 15px var(--glow-color);
         }
         
-/* クロマキー時保護 */
         html.chroma-bg, body.chroma-bg { background-color: #00FF00 !important; min-height: 100vh !important; margin: 0 !important; }
         body.chroma-bg #contentWrapper, body.chroma-bg .draggable-area, body.chroma-bg #imageTab, body.chroma-bg #missionTabContent, body.chroma-bg #damageTabContent { background-color: #00FF00 !important; }
         
-        /* タブ領域の背景保護（緑化させない） */
         body.chroma-bg .app-tabs, body.chroma-bg .mission-controls { background-color: var(--bg-solid) !important; padding: 6px 8px !important; border-radius: 6px; }
         body.chroma-bg .tab-btn { background-color: var(--bg-td) !important; border: 1px solid var(--border-color) !important; }
         body.chroma-bg .tab-btn.active { background-color: var(--bg-th) !important; border-bottom: 3px solid var(--accent) !important; }
@@ -132,11 +119,6 @@
         .hide { display: none !important; }
         body.public-mode .ai-only { display: none !important; }
 
-
-
-        /* =========================================
-           左サイドバー（Brave垂直タブ風レイアウト）
-        ========================================= */
         body {
             display: flex;
             flex-direction: row;
@@ -170,7 +152,6 @@
         #leftSidebar::-webkit-scrollbar { width: 5px; }
         #leftSidebar::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
         
-        /* パネルを閉じた時のコンパクトバー状態 */
         body.sidebar-collapsed #leftSidebar {
             width: 44px;
             padding: 8px 4px;
@@ -184,7 +165,6 @@
             padding: 4px 0;
             justify-content: center;
         }
-
 
         .sidebar-header {
             display: flex;
@@ -228,7 +208,6 @@
             margin-top: 2px;
         }
 
-        /* 上部横並びタブメニュー（最初のデザインに復元） */
         .app-tabs {
             display: flex;
             gap: 5px;
@@ -261,7 +240,6 @@
             background: var(--bg-panel);
         }
 
-        /* 縦並び操作ボタン群 */
         .top-bar {
             position: relative;
             z-index: 100;
@@ -320,7 +298,6 @@
             box-sizing: border-box;
         }
 
-        /* 右側メインコンテンツエリア */
         #mainArea {
             flex: 1;
             min-width: 0;
@@ -328,9 +305,6 @@
             box-sizing: border-box;
         }
 
-/* =========================================
-           左右分割モード時の被り防止＆縦並びレイアウト
-        ========================================= */
         body.split-mode #contentWrapper { display: flex; gap: 15px; width: 100%; align-items: flex-start; }
         body.split-mode #dailyTabContent { flex: 0 0 auto; max-width: 52%; overflow-x: auto; padding-bottom: 10px; }
         body.split-mode .drag-handle { display: none !important; }
@@ -343,11 +317,26 @@
         .toggle-split-btn { background: #8b5cf6; color: #fff; font-weight: bold; border: none; transition: 0.3s; white-space: nowrap; }
         .toggle-split-btn.active { background: #c026d3; box-shadow: 0 0 10px #c026d3; }
 
-        /* =========================================
-           配置移動（ドラッグ＆入れ替え・磁気吸着対応）
-        ========================================= */
         .draggable-area { position: relative; width: 100%; height: calc(100vh - 105px); min-height: calc(100vh - 140px); border-radius: 4px; transition: background-color 0.3s; }
         .draggable-item { position: absolute; transition: left 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s; }
+        body:not(.layout-mode):not(.split-mode) .draggable-area {
+            height: auto;
+            min-height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        body:not(.layout-mode):not(.split-mode) .draggable-item {
+            position: static !important;
+        }
+        body:not(.layout-mode):not(.split-mode) #drag-away-status:not(.hide) {
+            position: fixed !important;
+            left: 50% !important;
+            top: 45% !important;
+            transform: translate(-50%, -50%);
+            z-index: 900;
+        }
         .draggable-item.is-dragging { transition: none !important; opacity: 0.92; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85), 0 0 20px var(--glow-color); }
         .draggable-item.swap-target { outline: 3px solid #facc15 !important; box-shadow: 0 0 20px rgba(250, 204, 21, 0.8) !important; }
         .drag-handle { display: none; background: var(--accent); color: #000; font-weight: bold; text-align: center; padding: 3px 6px; cursor: grab; user-select: none; border-top-left-radius: 4px; border-top-right-radius: 4px; font-size: 11px; justify-content: space-between; align-items: center; }
@@ -384,7 +373,6 @@
         .state-notdone { opacity: 0.4; font-size: 11px; } .state-done { font-weight: 900; font-size: 13px; color: #fff; text-shadow: 0 0 4px #fff, 0 0 8px var(--glow-color), 0 0 12px var(--glow-color); display: inline-block; transform: scale(1.1); }
         .state-done-sub { font-size: 10px; opacity: 0.85; font-weight: normal; margin-left: 2px; }
 
-        /* 時計とイベントを縦並びに配置 */
         .clock-container { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
         .live-clock { font-family: monospace; font-weight: bold; font-size: var(--clock-size); color: var(--accent); background: var(--input-bg); padding: 4px 12px; border: 2px solid var(--border-color); border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.5); display: inline-block; width: max-content; cursor: pointer; transition: 0.2s; }
         .event-alert-bar { font-weight: bold; font-size: calc(var(--clock-size) * 0.9); color: var(--accent); background: var(--input-bg); padding: 4px 12px; border: 2px solid var(--accent); border-radius: 20px; box-shadow: 0 0 10px rgba(0, 210, 255, 0.4); display: inline-block; width: max-content; animation: pulseAlert 2s infinite; }
@@ -438,19 +426,14 @@
         .char-progress-bar-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
         .step-in-progress { font-weight: bold; color: var(--accent); }
 
-        /* =========================================
-           ダメージ割合計算タブ用 スタイル定義
-        ========================================= */
         .dmg-summary-box { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: var(--wrapper-radius); padding: 8px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
-        .dmg-boss-table { width: 100%; border-collapse: collapse; }
+        .dmg-boss-table { width: max-content; border-collapse: collapse; }
         .dmg-boss-table th, .dmg-boss-table td { border: 1px solid var(--border-color); padding: 6px 8px; text-align: center; }
         .dmg-num-input { width: 110px !important; text-align: right !important; padding-right: 6px !important; font-family: monospace; font-size: 13px !important; }
         .dmg-bar-bg { width: 100%; height: 12px; background: rgba(0, 0, 0, 0.45); border-radius: 6px; overflow: hidden; position: relative; border: 1px solid var(--border-color); margin-top: 4px; }
         .dmg-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--glow-color)); transition: width 0.3s ease; }
         .dmg-pct-text { font-weight: 900; font-size: 15px; color: var(--accent); text-shadow: 0 0 6px var(--glow-color); }
-        /* =========================================
-           デフォルト機能 操作ヒント（ガイド）用スタイル
-        ========================================= */
+
         .usage-hint-bar {
             font-size: 10px;
             color: var(--text-main);
@@ -469,11 +452,6 @@
 </head>
 <body class="theme-cyber">
 
-    <!-- ==========================================
-         【先生からの道しるべ】
-         Braveの垂直タブみたいに、左側に全メニューをスッキリ集約したよ！
-         「メニュー開閉」を押すとスリムなアイコンバーに折りたためるわ。
-    ========================================= -->
     <aside id="leftSidebar">
         <div class="sidebar-header">
             <button id="sidebarCollapseBtn" class="sidebar-toggle-btn" onclick="toggleSidebarCollapse()" title="左メニューの開閉">
@@ -524,7 +502,6 @@
             </div>
         </div>
 
-        <!-- 編集モード時のみ展開される詳細設定 -->
         <div id="controlPanel" class="control-panel edit-control sidebar-hide-when-collapsed">
             <div class="sidebar-section-title" style="margin-top:0;">🛠️ 編集・詳細設定</div>
             <div class="edit-grid-2">
@@ -567,13 +544,20 @@
                 </select>
             </div>
         </div>
+
+        <div class="sidebar-hide-when-collapsed" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 4px; width: 100%;">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-main); opacity: 0.85; padding: 0 4px;">
+                <span>📦 Version</span>
+                <span style="font-weight: bold; color: var(--accent);">v2.4 β</span>
+            </div>
+            <button onclick="openChangelogModal()" style="width: 100%; background: var(--bg-td); color: var(--text-main); border: 1px solid var(--border-color); font-size: 11px; text-align: center; justify-content: center;">📜 更新履歴 (β版)</button>
+        </div>
     </aside>
 
     <main id="mainArea">
     <div class="app-tabs" id="appTabs"></div>
     <div id="contentWrapper">
 
-        <!-- タブ 1: 日課管理エリア -->
         <div id="dailyTabContent">
             <div class="draggable-area">
                 <div id="drag-clock" class="draggable-item" style="left:10px; top:10px;">
@@ -591,9 +575,9 @@
 
                 <div id="drag-memo" class="draggable-item" style="left:10px; top:95px;">
                     <div class="drag-handle"><span>✥ ドラッグで移動</span><span style="font-size:9px; opacity:0.8;">重なりで入替</span></div>
-                    <textarea id="freeMemo" class="stream-memo" placeholder="【本日の配信目標・疑問】など自由に記載" oninput="saveData()"></textarea>
+                    <textarea id="freeMemo" class="stream-memo" placeholder="メモ用" oninput="saveData()"></textarea>
                 </div>
-                <div id="drag-common" class="draggable-item" style="left:10px; top:175px;">
+                    <div id="drag-common" class="draggable-item" style="left:10px; top:210px;">
                     <div class="drag-handle"><span>✥ ドラッグで移動</span><span style="font-size:9px; opacity:0.8;">重なりで入替</span></div>
                     <div class="usage-hint-bar">💡 マス操作：<b>左クリック</b>で消化(進める) ／ <b>右クリック or Shift+クリック</b>で戻す（毎日16:00・水曜16:00自動更新）</div>
                     <div class="panel-wrapper">
@@ -632,7 +616,6 @@
             </div>
         </div>
 
-        <!-- タブ 2: シーズンミッションAI管理エリア -->
         <div id="missionTabContent" class="hide">
             <div class="mission-controls">
                 <label style="font-weight:bold; color:var(--accent);">📋 プリセット:</label>
@@ -642,7 +625,7 @@
                 <button onclick="deleteCurrentMissionPreset()" style="background:var(--stamina-bg); color:var(--stamina-text); border-color:var(--stamina-border);">🗑️ 削除</button>
                 <span style="border-left: 1px solid var(--border-color); height: 16px; margin: 0 4px;"></span>
                 <button onclick="addManualMissionModal()">➕ 手プレ</button>
-                <button onclick="openJsonImportModal()" style="background:#8b5cf6; color:#fff; border-color:#7c3aed;">📥 JSONインポート</button>
+                <button class="ai-only" onclick="openJsonImportModal()" style="background:#8b5cf6; color:#fff; border-color:#7c3aed;">📥 JSONインポート</button>
             </div>
             
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -659,7 +642,6 @@
             </div>
         </div>
 
-        <!-- タブ 2.5: ダメージ割合計算エリア -->
         <div id="damageTabContent" class="hide">
             <div class="mission-controls" style="justify-content: space-between;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -670,20 +652,16 @@
                 <span style="font-size:10px; opacity:0.8;">※ボスの追加やHP設定は「✏️編集モード」で変更できるよ</span>
             </div>
 
-            <!-- ミッションタブと同じ形のダンジョン切り替えサブタブ -->
             <div id="damageSubTabs" class="mission-sub-tabs"></div>
 
-            <!-- 選択中のダンジョンの名前編集（編集モード時） -->
             <div id="damageSummaryArea"></div>
 
             <div class="usage-hint-bar">💡 操作：「自分の総ダメージ」に数値を入力すると最大HPに対する割合(%)を自動計算 ／ ダンジョンタブやボス行は<b>ドラッグで並び替え</b>可能</div>
-            <!-- スッキリ縦長・横スクロールなしの一覧テーブル -->
-            <div class="panel-wrapper" style="width: 100%; overflow-x: auto;">
+            <div class="panel-wrapper">
                 <table id="damageTable" class="dmg-boss-table"></table>
             </div>
         </div>
 
-        <!-- タブ 3: 画像メモエリア -->
         <div id="imageTabContent" class="hide">
             <div id="charProfileArea" class="hide" style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; margin-bottom: 15px; box-shadow: var(--wrapper-shadow);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
@@ -727,10 +705,9 @@
             <div id="savedAiNotesContainer" class="ai-only" style="margin-top: 15px; display: flex; flex-direction: column; gap: 10px;"></div>
         </div>
 
-    </div><!-- contentWrapperここまで -->
-    </main><!-- mainAreaここまで -->
+    </div>
+    </main>
 
-    <!-- モーダル群 -->
     <div id="quickTimerModal" class="modal-overlay hide"><div class="modal-content" style="width: 280px; max-width: 90%;"><div class="modal-header"><span>⏳ 簡易タイマー設定</span><span class="close-btn" onclick="closeQuickTimerModal()">✖</span></div><div style="text-align:center; margin-bottom:15px;"><input type="time" id="qtTimeInput" style="font-size: 24px; padding: 5px; cursor: pointer; width: 150px; height: 40px;"></div><div style="display:flex; justify-content:center; gap:5px; margin-bottom:20px; flex-wrap:wrap;"><button onclick="addQuickTimeMins(5)" style="padding:4px 8px;">+5分</button><button onclick="addQuickTimeMins(10)" style="padding:4px 8px;">+10分</button><button onclick="addQuickTimeMins(30)" style="padding:4px 8px;">+30分</button><button onclick="addQuickTimeMins(60)" style="padding:4px 8px;">+1時間</button></div><div style="display:flex; justify-content:space-between; border-top: 1px solid var(--border-color); padding-top: 10px;"><button onclick="clearQuickTimers()" style="background:var(--stamina-bg); color:var(--stamina-text); border:none; padding:4px 12px; font-weight:bold;">🗑️ 全クリア</button><button onclick="addQuickTimerFromModal()" style="background:var(--accent); color:#000; font-weight:bold; font-size:14px; padding:6px 16px;">➕ 登録</button></div></div></div>
     
     <div id="eventModal" class="modal-overlay hide"><div class="modal-content"><div class="modal-header"><span>📅 イベント管理</span><span class="close-btn" onclick="closeEventModal()">✖</span></div><div id="eventListContainer" class="event-list"></div><div class="event-form-grid"><div class="full-width" style="font-weight:bold; border-bottom:1px solid var(--border-color); padding-bottom:4px;" id="evFormTitle">✨ 新規イベント追加</div><div><label>イベント名</label><input type="text" id="evName"></div><div><label>繰り返しタイプ</label><select id="evType" onchange="toggleEvTypeInputs()"><option value="hourly">毎時</option><option value="daily">毎日</option><option value="weekly">毎週</option></select></div><div id="evInputHourly"><label>発生 分 (0-59)</label><input type="number" id="evMin" value="0" min="0" max="59"></div><div id="evInputDaily" class="hide full-width"><label>発生 時間 (HH:MM)</label><input type="text" id="evTimeDaily"></div><div id="evInputWeekly" class="hide full-width" style="display:flex; gap:10px;"><div style="flex:1;"><label>曜日</label><select id="evDayOfWeek"><option value="0">日</option><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select></div><div style="flex:1;"><label>時間 (HH:MM)</label><input type="text" id="evTimeWeekly"></div></div><div><label>通知タイミング</label><select id="evNotifyMin"><option value="0">ジャスト</option><option value="1">1分前</option><option value="3">3分前</option><option value="5">5分前</option><option value="10">10分前</option></select></div><div><label>棒読みちゃんテキスト</label><input type="text" id="evText"></div><div class="full-width" style="text-align:right;"><button onclick="resetEventForm()" style="background:#4b5563; color:#fff; display:none;" id="evCancelBtn">キャンセル</button><button onclick="testBouyomi()" style="background:#4b5563; color:#fff;">テスト</button><button onclick="addEvent()" id="evAddBtn" style="background:var(--accent); color:#000; font-weight:bold;">➕ 登録</button></div></div></div></div>
@@ -771,8 +748,7 @@
         <img id="imgZoomTarget" src="" style="max-width:90%; max-height:90%; object-fit:contain; border:2px solid var(--accent); box-shadow:0 0 20px rgba(0,0,0,0.8); background:#000; cursor:zoom-out;">
     </div>
 
-    <!-- JSONインポートモーダル -->
-    <div id="jsonImportModal" class="modal-overlay hide">
+    <div id="jsonImportModal" class="modal-overlay hide ai-only">
         <div class="modal-content" style="width: 800px; max-width: 95%; max-height: 95vh; display: flex; flex-direction: column;">
             <div class="modal-header">
                 <span>📥 シーズンミッション JSONインポート</span>
@@ -815,7 +791,6 @@
         </div>
     </div>
 
-    <!-- デフォルト機能 使い方ガイドモーダル -->
     <div id="helpModal" class="modal-overlay hide" onclick="if(event.target===this) closeHelpModal()">
         <div class="modal-content" style="width: 640px; max-width: 95%;">
             <div class="modal-header">
@@ -850,24 +825,45 @@
         </div>
     </div>
 
+    <div id="changelogModal" class="modal-overlay hide" onclick="if(event.target===this) closeChangelogModal()">
+        <div class="modal-content" style="width: 560px; max-width: 95%;">
+            <div class="modal-header">
+                <span>📜 更新履歴・リリースノート (v2.4 β)</span>
+                <span class="close-btn" onclick="closeChangelogModal()">✖</span>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; font-size:12px; line-height:1.6;">
+                <div style="background:rgba(0, 210, 255, 0.08); padding:8px 10px; border-radius:6px; border:1px solid var(--accent);">
+                    <div style="font-weight:bold; color:var(--accent);">📢 ベータ版公開にあたって</div>
+                    <div>本ツールは現在、機能や使いやすさの反応を見るための<b>ベータ版（v2.4 β）</b>として公開しています。データはお使いのブラウザ内（ローカルストレージ / IndexedDB）にのみ保存され、外部サーバーへ送信されることはありません。</div>
+                </div>
+                <div style="background:var(--bg-panel); padding:8px 10px; border-radius:6px; border:1px solid var(--border-color);">
+                    <div style="font-weight:bold; color:var(--accent); margin-bottom:4px;">🆕 v2.4 β（最新・公開ベータ版）</div>
+                    <div>・左サイドバーメニューおよび折りたたみ機能（Brave垂直タブ風レイアウト）を追加</div>
+                    <div>・左メニュー下部にバージョン表示と更新履歴モーダルを追加</div>
+                    <div>・公開モード向けにAI連携関連のUIを非表示化</div>
+                </div>
+                <div style="background:var(--bg-panel); padding:8px 10px; border-radius:6px; border:1px solid var(--border-color);">
+                    <div style="font-weight:bold; color:var(--text-main); margin-bottom:4px;">📌 v2.3 以前の主な実装機能</div>
+                    <div>・<b>日課・週課 自動リセット</b>：毎日16:00・毎週水曜16:00の自動更新とメンシプ対応スタミナ溢れ時刻計算（上限840 / 560）</div>
+                    <div>・<b>ミッション管理</b>：プリセット切替、カテゴリ絞り込み、キーワード検索、STEP進行管理</div>
+                    <div>・<b>ダメージ割合計算</b>：ダンジョン・ボス別の最大HPに対するダメージ割合(%)自動算出</div>
+                    <div>・<b>画像メモ＆簡易編集</b>：貼り付け（Ctrl+V）・D&D保存、トリミング・黒塗り編集機能</div>
+                    <div>・<b>配信支援・カスタマイズ</b>：OBSクロマキー用背景緑化、離席ステータス、棒読みちゃん通知、4種のテーマ切替、自由配置ロック解除</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
 <script>
-    // ==========================================
-    // ★公開モード切替スイッチ★
-    // false = 自分専用（AI機能あり）
-    // true  = 公開用（AI機能をすべて隠す）
-    // ==========================================
     const IS_PUBLIC_MODE = true;
     if (IS_PUBLIC_MODE) {
         document.body.classList.add('public-mode');
     }
 
-    // ==========================================
-    // UI基礎・ウィンドウ関連
-    // ==========================================
     let savedWinW = localStorage.getItem('aion2_window_w') || 1050; let savedWinH = localStorage.getItem('aion2_window_h') || 800; try { window.resizeTo(parseInt(savedWinW), parseInt(savedWinH)); } catch(e) {}
     let resizeTimer; window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { localStorage.setItem('aion2_window_w', window.outerWidth); localStorage.setItem('aion2_window_h', window.outerHeight); }, 500); });
 
-    let charNames = ["キャラ1", "キャラ2", "キャラ3", "キャラ4", "キャラ5", "キャラ6", "キャラ7", "キャラ8"];
+    let charNames = ["キャラ1", "キャラ2", "キャラ3", "キャラ4"];
     let charUrls = [];
     let customTasks = [];
     let charData = {};
@@ -878,7 +874,6 @@
     let activeMissionCategory = "全件";
     let missionSearchQuery = "";
 
-    // ダメージ割合計算用のデータ配列
     let damageDungeons = [];
     let activeDamageDungeonId = "all";
 
@@ -985,14 +980,13 @@
         }
     }
 
-function toggleSplitMode() {
+    function toggleSplitMode() {
         isSplitMode = !isSplitMode;
         localStorage.setItem('aion2_split_mode', isSplitMode);
         
         const btn = document.getElementById('splitModeToggleBtn');
         const layoutBtn = document.getElementById('layoutToggleBtn');
         if(isSplitMode) {
-            // 分割モードにする時は、配置ロック解除を自動でオフにする
             if (document.body.classList.contains('layout-mode')) {
                 document.body.classList.remove('layout-mode');
                 layoutBtn.classList.remove('active');
@@ -1026,7 +1020,6 @@ function toggleSplitMode() {
         switchTab(activeTabId);
     }
 
-
     function changeTheme(themeName) { document.body.classList.remove('theme-cyber', 'theme-cute', 'theme-retro', 'theme-wafu'); document.body.classList.add(themeName); localStorage.setItem('aion2_manager_theme', themeName); }
 
     function updateAwayStatus(val) {
@@ -1051,9 +1044,6 @@ function toggleSplitMode() {
     function updateAwaySize(val) { document.documentElement.style.setProperty('--away-font-size', val + 'px'); localStorage.setItem('aion2_away_font_size', val); }
     function updateAwayAnim(val) { document.getElementById('awayStatusDisplay').className = (val !== 'none') ? val : ''; localStorage.setItem('aion2_away_anim', val); }
 
-    // ==========================================
-    // DB・画像・AI連携関連
-    // ==========================================
     function saveApiKey(key) { localStorage.setItem('aion2_gemini_api_key', key.trim()); }
     function saveModelName(name) { localStorage.setItem('aion2_gemini_model', name.trim()); }
 
@@ -1396,13 +1386,13 @@ function toggleSplitMode() {
                     <button onclick="deleteAiNote('${note.id}')" style="position: absolute; top: 8px; right: 8px; background: var(--stamina-bg); color: var(--stamina-text); border: 1px solid var(--stamina-border); border-radius: 4px; padding: 3px 8px; font-weight:bold; cursor:pointer;">✖ 削除</button>
                     <div style="font-size: 11px; color: var(--text-main); opacity: 0.7; margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">保存日時: ${new Date(note.timestamp).toLocaleString()}</div>
                     <div style="font-weight:bold; color:var(--accent); margin-bottom:8px;">🎯 シーズンミッション用JSONデータ (${jsonObj.missions.length}件のミッション)</div>
-                    <button onclick="openJsonImportModal(decodeURIComponent('${safeJsonText}'))" style="background:#8b5cf6; color:#fff; border:1px solid #7c3aed; padding:4px 12px; border-radius:4px; font-weight:bold; cursor:pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">📥 このJSONをミッションに登録...</button>
+                    <button class="ai-only" onclick="openJsonImportModal(decodeURIComponent('${safeJsonText}'))" style="background:#8b5cf6; color:#fff; border:1px solid #7c3aed; padding:4px 12px; border-radius:4px; font-weight:bold; cursor:pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">📥 このJSONをミッションに登録...</button>
                 </div>`;
             } else {
                 const parsedHtml = parseAiTextToChecklist(note.text, note.id);
                 html += `<div style="background: var(--bg-panel); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; position: relative; box-shadow: var(--wrapper-shadow);">
                     <div style="position: absolute; top: 8px; right: 8px; display:flex; gap:4px;">
-                        <button onclick="promoteChecklistNoteToJsonModal('${note.id}')" style="background:#10b981; color:#fff; border:1px solid #059669; border-radius:4px; padding:3px 8px; font-weight:bold; cursor:pointer;" title="この簡易リストをJSONミッション形式に変換してインポートモーダルを開きます">🎯 ミッション化</button>
+                        <button class="ai-only" onclick="promoteChecklistNoteToJsonModal('${note.id}')" style="background:#10b981; color:#fff; border:1px solid #059669; border-radius:4px; padding:3px 8px; font-weight:bold; cursor:pointer;" title="この簡易リストをJSONミッション形式に変換してインポートモーダルを開きます">🎯 ミッション化</button>
                         <button onclick="deleteAiNote('${note.id}')" style="background: var(--stamina-bg); color: var(--stamina-text); border: 1px solid var(--stamina-border); border-radius: 4px; padding: 3px 8px; font-weight:bold; cursor:pointer;">✖ 削除</button>
                     </div>
                     <div style="font-size: 11px; color: var(--text-main); opacity: 0.7; margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 4px;">保存日時: ${new Date(note.timestamp).toLocaleString()}</div>
@@ -1474,7 +1464,6 @@ function toggleSplitMode() {
 
     function openImgZoom(src) { document.getElementById('imgZoomTarget').src = src; document.getElementById('imgZoomModal').classList.remove('hide'); }
 
-    // 画像編集（トリミング＆黒塗り）
     let editState = { id: null, img: null, currentImageObj: null, mode: 'crop', isDrawing: false, startX: 0, startY: 0, endX: 0, endY: 0, lastX: 0, lastY: 0 };
     const editCanvas = document.getElementById('editCanvas');
     const editCtx = editCanvas.getContext('2d');
@@ -1641,9 +1630,6 @@ function toggleSplitMode() {
     window.addEventListener('paste', e => { if (activeTabId === 'daily' || activeTabId === 'mission' || activeTabId === 'damage') return; const items = e.clipboardData.items; for (let i = 0; i < items.length; i++) { if (items[i].type.indexOf('image') !== -1) { const blob = items[i].getAsFile(); const reader = new FileReader(); reader.onload = (event) => processAndAddImage(event.target.result); reader.readAsDataURL(blob); } } });
     const imgTabBox = document.getElementById('imageTab'); imgTabBox.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }); imgTabBox.addEventListener('drop', e => { e.preventDefault(); if (activeTabId === 'daily' || activeTabId === 'mission' || activeTabId === 'damage') return; const files = e.dataTransfer.files; for (let file of files) { if (file.type.startsWith('image/')) { const reader = new FileReader(); reader.onload = (event) => processAndAddImage(event.target.result); reader.readAsDataURL(file); } } });
 
-    // ==========================================
-    // 共通ヘルパー関数（ステップ計算＆ドラッグ並び替え）
-    // ==========================================
     function calcClampedStep(current, delta, min, max) {
         return Math.min(max, Math.max(min, current + delta));
     }
@@ -1656,9 +1642,6 @@ function toggleSplitMode() {
         e.currentTarget.classList.remove('drag-over');
     }
 
-    // ==========================================
-    // 日課管理ロジック
-    // ==========================================
     function moveCharDBUpdate(idx1, idx2) { const id1 = 'char_' + idx1; const id2 = 'char_' + idx2; const tx = imageDB.transaction('images', 'readwrite'); const store = tx.objectStore('images'); allImageMemos.forEach(m => { if(m.tabId === id1) { m.tabId = id2; store.put(m); } else if (m.tabId === id2) { m.tabId = id1; store.put(m); } }); tx.oncomplete = () => { if(activeTabId !== 'daily' && activeTabId !== 'mission' && activeTabId !== 'damage') { filterImagesByTab(activeTabId); renderSavedAiNotes(); } }; }
     function removeCharDBUpdate(idxToRemove) { const idToRemove = 'char_' + idxToRemove; const tx = imageDB.transaction('images', 'readwrite'); const store = tx.objectStore('images'); allImageMemos.forEach(m => { if(m.tabId === idToRemove) { store.delete(m.id); } }); tx.oncomplete = () => { allImageMemos = allImageMemos.filter(m => m.tabId !== idToRemove); if(activeTabId === idToRemove) { switchTab('general'); } else if (activeTabId !== 'daily' && activeTabId !== 'mission' && activeTabId !== 'damage') { filterImagesByTab(activeTabId); renderSavedAiNotes(); } }; }
 
@@ -1747,7 +1730,6 @@ function toggleSplitMode() {
         let md = localStorage.getItem('aion2_mission_data');
         if (md) { missionData = JSON.parse(md); }
 
-        // ダメージ計算データの読み込み（初回は空でクリーンに開始）
         let dd = localStorage.getItem('aion2_damage_dungeons');
         if (dd) {
             damageDungeons = JSON.parse(dd);
@@ -1783,10 +1765,25 @@ function toggleSplitMode() {
             if (parsed.memo !== undefined) document.getElementById('freeMemo').value = parsed.memo;
             for(let i=0; i<charNames.length; i++) { if (!charData[i]) charData[i] = { kakusei: false, akumu: 0, baseStamina: getMaxStamina(), baseTime: Date.now(), custom: {} }; }
             lastUpdateDate = parsed.lastUpdate || new Date().toISOString(); checkTimeResets(lastUpdateDate);
-        } else { for(let i=0; i<charNames.length; i++) charData[i] = { kakusei: false, akumu: 0, baseStamina: getMaxStamina(), baseTime: Date.now(), custom: {} }; lastUpdateDate = new Date().toISOString(); saveData(); }
-        renderCommonData(); renderCharTable(); 
+        } else {
+            charNames = ["キャラ1", "キャラ2", "キャラ3", "キャラ4"];
+            customTasks = [
+                { name: "サンプル日課", reset: "daily", maxStep: 1 },
+                { name: "サンプル週課", reset: "weekly", maxStep: 3 }
+            ];
+            for(let i=0; i<charNames.length; i++) {
+                charData[i] = {
+                    kakusei: false,
+                    akumu: 0,
+                    baseStamina: getMaxStamina(),
+                    baseTime: Date.now(),
+                    custom: { "サンプル日課": 0, "サンプル週課": 0 }
+                };
+            }
+            lastUpdateDate = new Date().toISOString(); saveData();
+        }       renderCommonData(); renderCharTable(); 
         
-if(isSplitMode) {
+        if(isSplitMode) {
             preSplitTransposed = isTransposed;
             if (!isTransposed) {
                 isTransposed = true;
@@ -2196,9 +2193,6 @@ if(isSplitMode) {
         }
     }
 
-    // ==========================================
-    // 快適ドラッグ＆磁気吸着・場所入れ替えロジック
-    // ==========================================
     let dragStartPos = { left: 0, top: 0 };
     let swapTargetEl = null;
 
@@ -2228,7 +2222,6 @@ if(isSplitMode) {
         let x = Math.max(0, e.clientX - dragOffsetX);
         let y = Math.max(0, e.clientY - dragOffsetY);
 
-        // 他のパーツの端とピタッと揃う磁気吸着（スナップ機能）
         const SNAP = 12;
         const myW = currentDrag.offsetWidth;
         const myH = currentDrag.offsetHeight;
@@ -2249,7 +2242,6 @@ if(isSplitMode) {
         currentDrag.style.left = Math.round(x) + 'px';
         currentDrag.style.top = Math.round(y) + 'px';
 
-        // 他のパーツの上に重なったら「場所入れ替えターゲット（黄色枠）」としてハイライト
         swapTargetEl = null;
         const myCenterX = x + myW / 2;
         const myCenterY = y + myH / 2;
@@ -2273,7 +2265,6 @@ if(isSplitMode) {
             currentDrag.classList.remove('is-dragging');
             currentDrag.style.zIndex = "";
 
-            // 黄色枠のパーツの上で離したら、スッと場所を入れ替える！
             if (swapTargetEl) {
                 swapTargetEl.classList.remove('swap-target');
                 const targetLeft = swapTargetEl.style.left;
@@ -2308,8 +2299,8 @@ if(isSplitMode) {
         const defaults = {
             'drag-clock': { left: '10px', top: '10px' },
             'drag-memo': { left: '10px', top: '95px' },
-            'drag-common': { left: '10px', top: '175px' },
-            'drag-char': { left: '10px', top: '285px' },
+            'drag-common': { left: '10px', top: '210px' },
+            'drag-char': { left: '10px', top: '365px' },
             'drag-away-status': { left: '400px', top: '100px' }
         };
         for (const id in defaults) {
@@ -2354,9 +2345,6 @@ if(isSplitMode) {
     function addQuickTimerFromModal() { const input = document.getElementById('qtTimeInput').value; if (!input) return alert("時刻が設定されていません"); const [h, m] = input.split(':').map(Number); quickTimers.push({ h: h, m: m, notified: false }); quickTimers.sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m)); saveQuickTimers(); updateQuickTimerDisplay(); closeQuickTimerModal(); }
     function clearQuickTimers() { if(quickTimers.length > 0 && !confirm("設定中の簡易タイマーをすべて削除しますか？")) return; quickTimers = []; saveQuickTimers(); updateQuickTimerDisplay(); closeQuickTimerModal(); }
 
-    // ==========================================
-    // ミッション管理機能 & 検索機能
-    // ==========================================
     function getPreset() { if(!missionData.presets.length){ missionData.presets = [{id: "p1", name: "新ミッション", missions: [], progress: {}}]; missionData.activePresetId = "p1"; } return missionData.presets.find(p => p.id === missionData.activePresetId) || missionData.presets[0]; }
     function saveMissionData() { localStorage.setItem('aion2_mission_data', JSON.stringify(missionData)); }
     
@@ -2486,9 +2474,6 @@ if(isSplitMode) {
     }
     function addManualMissionModal() { const n = prompt("ミッション名を入力"); if(n) { const c = prompt("カテゴリ名（アビス/超越 など）"); const s = prompt("STEP数 (半角数字)"); if(s) { pushUndoState(); getPreset().missions.push({id: "m_" + Date.now(), category: c || "全件", title: n, maxStep: Number(s) || 1}); saveMissionData(); renderMissionSubTabs(); renderMissionTable(); } } }
 
-    // ==========================================
-    // ダメージ割合計算 ロジック
-    // ==========================================
     function saveDamageData() {
         localStorage.setItem('aion2_damage_dungeons', JSON.stringify(damageDungeons));
     }
@@ -2583,7 +2568,6 @@ if(isSplitMode) {
         renderDamageDungeons();
     }
 
-    // ダメージ計算：ダンジョン名タブのドラッグ並び替え
     let draggedDamageDungeonId = null;
     function handleDragStartDamageDungeon(e, dId) {
         draggedDamageDungeonId = dId;
@@ -2619,7 +2603,6 @@ if(isSplitMode) {
         draggedDamageDungeonId = null;
     }
 
-    // ダメージ計算：ボス行のドラッグ並び替え
     let draggedDamageBoss = null;
     function handleDragStartDamageBoss(e, dId, bId) {
         draggedDamageBoss = { dungeonId: dId, bossId: bId };
@@ -2756,7 +2739,6 @@ if(isSplitMode) {
         tableEl.innerHTML = thHtml + `</tbody>`;
     }
 
-    // JSONインポート処理
     let currentImportJsonObj = null;
 
     function openJsonImportModal(jsonString = "") {
@@ -3030,6 +3012,8 @@ alertBar.innerText = `🔜 ${eventNames} (${String(m).padStart(2,'0')}:${String(
 
     function openHelpModal() { document.getElementById('helpModal').classList.remove('hide'); }
     function closeHelpModal() { document.getElementById('helpModal').classList.add('hide'); }
+    function openChangelogModal() { document.getElementById('changelogModal').classList.remove('hide'); }
+    function closeChangelogModal() { document.getElementById('changelogModal').classList.add('hide'); }
 
     initData();
 </script>
