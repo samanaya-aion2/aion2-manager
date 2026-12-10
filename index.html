@@ -123,7 +123,43 @@
 
         body { font-family: var(--font-family); background-color: var(--bg-main); color: var(--text-main); padding: 10px; margin: 0; font-size: 12px; transition: background-color 0.3s; }
         .hide { display: none !important; }
-        body.public-mode .ai-only { display: none !important; }
+        body.public-mode .ai-only, body.public-mode .dev-only { display: none !important; }
+
+        .dmg-slider-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 220px; }
+        .dmg-slider-row { display: flex; align-items: center; gap: 6px; }
+        input[type="range"].dmg-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 14px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            outline: none;
+            cursor: ew-resize;
+            margin: 0;
+            padding: 0;
+        }
+        input[type="range"].dmg-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 20px;
+            border-radius: 4px;
+            background: #fff;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 8px var(--glow-color);
+            cursor: ew-resize;
+        }
+        input[type="range"].dmg-slider::-moz-range-thumb {
+            width: 16px;
+            height: 20px;
+            border-radius: 4px;
+            background: #fff;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 8px var(--glow-color);
+            cursor: ew-resize;
+        }
+
 
         body {
             display: flex;
@@ -554,7 +590,7 @@
         <div class="sidebar-hide-when-collapsed" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 4px; width: 100%;">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-main); opacity: 0.85; padding: 0 4px;">
                 <span>📦 Version</span>
-                <span style="font-weight: bold; color: var(--accent);">v2.4 β</span>
+                <span style="font-weight: bold; color: var(--accent);">v2.5 β</span>
             </div>
             <button onclick="openChangelogModal()" style="width: 100%; background: var(--bg-td); color: var(--text-main); border: 1px solid var(--border-color); font-size: 11px; text-align: center; justify-content: center;">📜 更新履歴 (β版)</button>
         </div>
@@ -585,7 +621,6 @@
                 </div>
                     <div id="drag-common" class="draggable-item" style="left:10px; top:210px;">
                     <div class="drag-handle"><span>✥ ドラッグで移動</span><span style="font-size:9px; opacity:0.8;">重なりで入替</span></div>
-                    <div class="usage-hint-bar">💡 マス操作：<b>左クリック</b>で消化(進める) ／ <b>右クリック or Shift+クリック</b>で戻す（毎日16:00・水曜16:00自動更新）</div>
                     <div class="panel-wrapper">
                         <table id="commonTable">
                             <tr>
@@ -631,6 +666,8 @@
                 <button onclick="deleteCurrentMissionPreset()" style="background:var(--stamina-bg); color:var(--stamina-text); border-color:var(--stamina-border);">🗑️ 削除</button>
                 <span style="border-left: 1px solid var(--border-color); height: 16px; margin: 0 4px;"></span>
                 <button onclick="addManualMissionModal()">➕ 手プレ</button>
+                <button onclick="loadDefaultMissionPresets()" title="mission_presets.js の初期プリセットを読み込みます">🔄 初期プリセット読込</button>
+                <button class="dev-only" onclick="openMissionPresetExportModal()" style="background:#0ea5e9; color:#fff; border-color:#0284c7; font-weight:bold;" title="ミッションプリセットを mission_presets.js として出力します">📤 プリセット出力</button>
                 <button class="ai-only" onclick="openJsonImportModal()" style="background:#8b5cf6; color:#fff; border-color:#7c3aed;">📥 JSONインポート</button>
             </div>
             
@@ -654,6 +691,8 @@
                     <span style="font-weight:bold; color:var(--accent); font-size:13px;">⚔️ ダメージ割合計算</span>
                     <button class="edit-control" onclick="addDamageDungeon()" style="background:var(--accent); color:#000; font-weight:bold;">➕ ダンジョン追加</button>
                     <button class="edit-control" onclick="addDamageBoss()" style="background:#10b981; color:#fff; border:none; font-weight:bold;">➕ ボス追加</button>
+                    <button onclick="loadDefaultDamagePresets()" title="damage_presets.js の初期ダンジョンデータを読み込みます">🔄 初期プリセット読込</button>
+                    <button class="dev-only" onclick="openDamagePresetExportModal()" style="background:#0ea5e9; color:#fff; border-color:#0284c7; font-weight:bold;" title="ダメージ計算プリセットを damage_presets.js として出力します">📤 プリセット出力</button>
                 </div>
                 <span style="font-size:10px; opacity:0.8;">※ボスの追加やHP設定は「✏️編集モード」で変更できるよ</span>
             </div>
@@ -662,7 +701,7 @@
 
             <div id="damageSummaryArea"></div>
 
-            <div class="usage-hint-bar">💡 操作：「自分の総ダメージ」に数値を入力すると最大HPに対する割合(%)を自動計算 ／ ダンジョンタブやボス行は<b>ドラッグで並び替え</b>可能</div>
+            <div class="usage-hint-bar">💡 操作：<b>ゲージを左右にドラッグ（またはクリック・ホイール）</b>するだけで割合(%)とダメージを自動計算 ／ 数値直接入力も可 ／ タブ・行は<b>ドラッグで並び替え</b>可能</div>
             <div class="panel-wrapper">
                 <table id="damageTable" class="dmg-boss-table"></table>
             </div>
@@ -716,7 +755,7 @@
 
     <div id="quickTimerModal" class="modal-overlay hide"><div class="modal-content" style="width: 280px; max-width: 90%;"><div class="modal-header"><span>⏳ 簡易タイマー設定</span><span class="close-btn" onclick="closeQuickTimerModal()">✖</span></div><div style="text-align:center; margin-bottom:15px;"><input type="time" id="qtTimeInput" style="font-size: 24px; padding: 5px; cursor: pointer; width: 150px; height: 40px;"></div><div style="display:flex; justify-content:center; gap:5px; margin-bottom:20px; flex-wrap:wrap;"><button onclick="addQuickTimeMins(5)" style="padding:4px 8px;">+5分</button><button onclick="addQuickTimeMins(10)" style="padding:4px 8px;">+10分</button><button onclick="addQuickTimeMins(30)" style="padding:4px 8px;">+30分</button><button onclick="addQuickTimeMins(60)" style="padding:4px 8px;">+1時間</button></div><div style="display:flex; justify-content:space-between; border-top: 1px solid var(--border-color); padding-top: 10px;"><button onclick="clearQuickTimers()" style="background:var(--stamina-bg); color:var(--stamina-text); border:none; padding:4px 12px; font-weight:bold;">🗑️ 全クリア</button><button onclick="addQuickTimerFromModal()" style="background:var(--accent); color:#000; font-weight:bold; font-size:14px; padding:6px 16px;">➕ 登録</button></div></div></div>
     
-    <div id="eventModal" class="modal-overlay hide"><div class="modal-content"><div class="modal-header"><span>📅 イベント管理</span><span class="close-btn" onclick="closeEventModal()">✖</span></div><div id="eventListContainer" class="event-list"></div><div class="event-form-grid"><div class="full-width" style="font-weight:bold; border-bottom:1px solid var(--border-color); padding-bottom:4px;" id="evFormTitle">✨ 新規イベント追加</div><div><label>イベント名</label><input type="text" id="evName"></div><div><label>繰り返しタイプ</label><select id="evType" onchange="toggleEvTypeInputs()"><option value="hourly">毎時</option><option value="daily">毎日</option><option value="weekly">毎週</option></select></div><div id="evInputHourly"><label>発生 分 (0-59)</label><input type="number" id="evMin" value="0" min="0" max="59"></div><div id="evInputDaily" class="hide full-width"><label>発生 時間 (HH:MM)</label><input type="text" id="evTimeDaily"></div><div id="evInputWeekly" class="hide full-width" style="display:flex; gap:10px;"><div style="flex:1;"><label>曜日</label><select id="evDayOfWeek"><option value="0">日</option><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select></div><div style="flex:1;"><label>時間 (HH:MM)</label><input type="text" id="evTimeWeekly"></div></div><div><label>通知タイミング</label><select id="evNotifyMin"><option value="0">ジャスト</option><option value="1">1分前</option><option value="3">3分前</option><option value="5">5分前</option><option value="10">10分前</option></select></div><div><label>棒読みちゃんテキスト</label><input type="text" id="evText"></div><div class="full-width" style="text-align:right;"><button onclick="resetEventForm()" style="background:#4b5563; color:#fff; display:none;" id="evCancelBtn">キャンセル</button><button onclick="testBouyomi()" style="background:#4b5563; color:#fff;">テスト</button><button onclick="addEvent()" id="evAddBtn" style="background:var(--accent); color:#000; font-weight:bold;">➕ 登録</button></div></div></div></div>
+    <div id="eventModal" class="modal-overlay hide"><div class="modal-content"><div class="modal-header"><span>📅 イベント管理</span><span class="close-btn" onclick="closeEventModal()">✖</span></div><div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;"><button onclick="loadDefaultEventPresets()" title="event_presets.js の初期イベントを取り込みます">🔄 初期プリセット読込</button><button class="dev-only" onclick="openEventPresetExportModal()" style="background:#0ea5e9; color:#fff; border-color:#0284c7; font-weight:bold;" title="イベントを event_presets.js として出力します">📤 プリセット出力</button></div><div id="eventListContainer" class="event-list"></div><div class="event-form-grid"><div class="full-width" style="font-weight:bold; border-bottom:1px solid var(--border-color); padding-bottom:4px;" id="evFormTitle">✨ 新規イベント追加</div><div><label>イベント名</label><input type="text" id="evName"></div><div><label>繰り返しタイプ</label><select id="evType" onchange="toggleEvTypeInputs()"><option value="hourly">毎時</option><option value="daily">毎日</option><option value="weekly">毎週</option></select></div><div id="evInputHourly"><label>発生 分 (0-59)</label><input type="number" id="evMin" value="0" min="0" max="59"></div><div id="evInputDaily" class="hide full-width"><label>発生 時間 (HH:MM)</label><input type="text" id="evTimeDaily"></div><div id="evInputWeekly" class="hide full-width" style="display:flex; gap:10px;"><div style="flex:1;"><label>曜日</label><select id="evDayOfWeek"><option value="0">日</option><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option></select></div><div style="flex:1;"><label>時間 (HH:MM)</label><input type="text" id="evTimeWeekly"></div></div><div><label>通知タイミング</label><select id="evNotifyMin"><option value="0">ジャスト</option><option value="1">1分前</option><option value="3">3分前</option><option value="5">5分前</option><option value="10">10分前</option></select></div><div><label>棒読みちゃんテキスト</label><input type="text" id="evText"></div><div class="full-width" style="text-align:right;"><button onclick="resetEventForm()" style="background:#4b5563; color:#fff; display:none;" id="evCancelBtn">キャンセル</button><button onclick="testBouyomi()" style="background:#4b5563; color:#fff;">テスト</button><button onclick="addEvent()" id="evAddBtn" style="background:var(--accent); color:#000; font-weight:bold;">➕ 登録</button></div></div></div></div>
     
     <div id="imageEditModal" class="modal-overlay hide">
         <div class="modal-content" style="width: auto; max-width: 95%; max-height: 95vh; display: flex; flex-direction: column;">
@@ -831,19 +870,97 @@
         </div>
     </div>
 
+    <div id="missionPresetExportModal" class="modal-overlay hide dev-only" onclick="if(event.target===this) closeMissionPresetExportModal()">
+        <div class="modal-content" style="width: 640px; max-width: 95%;">
+            <div class="modal-header">
+                <span>📤 ミッションプリセット (mission_presets.js) 出力</span>
+                <span class="close-btn" onclick="closeMissionPresetExportModal()">✖</span>
+            </div>
+            <div style="font-size:11px; margin-bottom:8px; line-height:1.5;">
+                出力するプリセットを選択して <code>mission_presets.js</code> を生成します。HTMLと同じフォルダに保存してください。<br>
+                <span style="opacity:0.8;">※キャラクターの進行状況（STEP）は自動的に 0 にリセットされて出力されます。</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-weight:bold; color:var(--accent); font-size:11px;">出力するプリセットを選択:</span>
+                <div style="display:flex; gap:4px;">
+                    <button onclick="selectMissionExportPresets('current')" style="font-size:10px;">現在のみ</button>
+                    <button onclick="selectMissionExportPresets('all')" style="font-size:10px;">すべて選択</button>
+                    <button onclick="selectMissionExportPresets('none')" style="font-size:10px;">すべて解除</button>
+                </div>
+            </div>
+            <div id="missionExportPresetChecklist" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; background:var(--bg-panel); padding:8px; border-radius:4px; border:1px solid var(--border-color); max-height:110px; overflow-y:auto;"></div>
+            <textarea id="missionPresetExportPreview" readonly style="width:100%; height:210px; background:var(--input-bg); color:var(--input-text); border:1px solid var(--border-color); padding:8px; box-sizing:border-box; font-family:monospace; font-size:11px; resize:vertical; text-align:left;"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button onclick="copyMissionPresetAppendSnippet()" style="padding:4px 10px; height:28px;" title="選択中のプリセット配列の中身だけをコピーします（既存ファイルへの追記用）">➕ 追記用スニペットをコピー</button>
+                <button onclick="copyMissionPresetExportCode()" style="padding:4px 12px; height:28px;">📋 全体をコピー</button>
+                <button onclick="downloadMissionPresetExportFile()" style="background:var(--accent); color:#000; font-weight:bold; border:none; padding:4px 16px; height:28px;">💾 mission_presets.js をダウンロード</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="damagePresetExportModal" class="modal-overlay hide dev-only" onclick="if(event.target===this) closeDamagePresetExportModal()">
+        <div class="modal-content" style="width: 640px; max-width: 95%;">
+            <div class="modal-header">
+                <span>📤 ダメージ計算プリセット (damage_presets.js) 出力</span>
+                <span class="close-btn" onclick="closeDamagePresetExportModal()">✖</span>
+            </div>
+            <div style="font-size:11px; margin-bottom:8px; line-height:1.5;">
+                現在のダンジョン・ボス設定を <code>damage_presets.js</code> として出力します。HTMLと同じフォルダに保存してください。<br>
+                <span style="opacity:0.8;">※「自分の総ダメージ」は自動的に 0 にリセットされて出力されます。</span>
+            </div>
+            <textarea id="damagePresetExportPreview" readonly style="width:100%; height:240px; background:var(--input-bg); color:var(--input-text); border:1px solid var(--border-color); padding:8px; box-sizing:border-box; font-family:monospace; font-size:11px; resize:vertical; text-align:left;"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+                <button onclick="copyDamagePresetExportCode()" style="padding:4px 12px; height:28px;">📋 コードをコピー</button>
+                <button onclick="downloadDamagePresetExportFile()" style="background:var(--accent); color:#000; font-weight:bold; border:none; padding:4px 16px; height:28px;">💾 damage_presets.js をダウンロード</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="eventPresetExportModal" class="modal-overlay hide dev-only" onclick="if(event.target===this) closeEventPresetExportModal()">
+        <div class="modal-content" style="width: 640px; max-width: 95%;">
+            <div class="modal-header">
+                <span>📤 イベントプリセット (event_presets.js) 出力</span>
+                <span class="close-btn" onclick="closeEventPresetExportModal()">✖</span>
+            </div>
+            <div style="font-size:11px; margin-bottom:8px; line-height:1.5;">
+                出力するイベントを選択して <code>event_presets.js</code> を生成します。HTMLと同じフォルダに保存してください。
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-weight:bold; color:var(--accent); font-size:11px;">出力するイベントを選択:</span>
+                <div style="display:flex; gap:4px;">
+                    <button onclick="selectEventExportPresets('all')" style="font-size:10px;">すべて選択</button>
+                    <button onclick="selectEventExportPresets('none')" style="font-size:10px;">すべて解除</button>
+                </div>
+            </div>
+            <div id="eventExportPresetChecklist" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; background:var(--bg-panel); padding:8px; border-radius:4px; border:1px solid var(--border-color); max-height:110px; overflow-y:auto;"></div>
+            <textarea id="eventPresetExportPreview" readonly style="width:100%; height:210px; background:var(--input-bg); color:var(--input-text); border:1px solid var(--border-color); padding:8px; box-sizing:border-box; font-family:monospace; font-size:11px; resize:vertical; text-align:left;"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px; flex-wrap:wrap;">
+                <button onclick="copyEventPresetAppendSnippet()" style="padding:4px 10px; height:28px;" title="選択中のイベント配列の中身だけをコピーします（既存ファイルへの追記用）">➕ 追記用スニペットをコピー</button>
+                <button onclick="copyEventPresetExportCode()" style="padding:4px 12px; height:28px;">📋 全体をコピー</button>
+                <button onclick="downloadEventPresetExportFile()" style="background:var(--accent); color:#000; font-weight:bold; border:none; padding:4px 16px; height:28px;">💾 event_presets.js をダウンロード</button>
+            </div>
+        </div>
+    </div>
+
     <div id="changelogModal" class="modal-overlay hide" onclick="if(event.target===this) closeChangelogModal()">
         <div class="modal-content" style="width: 560px; max-width: 95%;">
             <div class="modal-header">
-                <span>📜 更新履歴・リリースノート (v2.4 β)</span>
+                <span>📜 更新履歴・リリースノート (v2.5 β)</span>
                 <span class="close-btn" onclick="closeChangelogModal()">✖</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px; font-size:12px; line-height:1.6;">
                 <div style="background:rgba(0, 210, 255, 0.08); padding:8px 10px; border-radius:6px; border:1px solid var(--accent);">
-                    <div style="font-weight:bold; color:var(--accent);">📢 ベータ版公開にあたって</div>
-                    <div>本ツールは現在、機能や使いやすさの反応を見るための<b>ベータ版（v2.4 β）</b>として公開しています。データはお使いのブラウザ内（ローカルストレージ / IndexedDB）にのみ保存され、外部サーバーへ送信されることはありません。</div>
+                    <div style="font-weight:bold; color:var(--accent);">📢 ベータ版公開にあたって（PCブラウザ専用）</div>
+                    <div>本ツールは現在、機能や使いやすさの反応を見るための<b>ベータ版（v2.5 β）</b>として公開しています。PCブラウザ（Chrome / Edge 推奨）専用で、データはお使いのブラウザ内（ローカルストレージ / IndexedDB）にのみ保存され、外部サーバーへ送信されることはありません。</div>
                 </div>
                 <div style="background:var(--bg-panel); padding:8px 10px; border-radius:6px; border:1px solid var(--border-color);">
-                    <div style="font-weight:bold; color:var(--accent); margin-bottom:4px;">🆕 v2.4 β（最新・公開ベータ版）</div>
+                    <div style="font-weight:bold; color:var(--accent); margin-bottom:4px;">🆕 v2.5 β（最新）</div>
+                    <div>・<b>初期プリセットの外部JS分離＆自動同期</b>：ミッション（<code>mission_presets.js</code>）・ダメージ計算（<code>damage_presets.js</code>）・イベント管理（<code>event_presets.js</code>）を別ファイルで管理し、進行状況や自作データを保持したまま公式の追加・更新を自動で反映</div>
+                    <div>・<b>ミッションの自動リセット機能</b>：編集モード内に「更新しない / 日毎 / 週間」の設定を追加し、毎日16:00・水曜16:00のリセットと連動</div>
+                    <div>・<b>ダメージ計算のゲージ操作</b>：スライダーの左右ドラッグ・クリック・マウスホイールだけで直感的に割合(%)を計算できるように改善</div>
+                </div>
+                <div style="background:var(--bg-panel); padding:8px 10px; border-radius:6px; border:1px solid var(--border-color);">
+                    <div style="font-weight:bold; color:var(--text-main); margin-bottom:4px;">📌 v2.4 β</div>
                     <div>・左サイドバーメニューおよび折りたたみ機能（Brave垂直タブ風レイアウト）を追加</div>
                     <div>・左メニュー下部にバージョン表示と更新履歴モーダルを追加</div>
                     <div>・公開モード向けにAI連携関連のUIを非表示化</div>
@@ -860,8 +977,11 @@
         </div>
     </div>
 
+<script src="./mission_presets.js"></script>
+<script src="./damage_presets.js"></script>
+<script src="./event_presets.js"></script>
 <script>
-    const IS_PUBLIC_MODE = true;
+    const IS_PUBLIC_MODE = false;
     if (IS_PUBLIC_MODE) {
         document.body.classList.add('public-mode');
     }
@@ -1730,11 +1850,15 @@
         document.getElementById('awayAnimSelect').value = savedAwayAnim;
         updateAwayAnim(savedAwayAnim);
 
-        let savedEvents = localStorage.getItem('aion2_manager_events'); if (savedEvents) scheduleEvents = JSON.parse(savedEvents);
+        let savedEvents = localStorage.getItem('aion2_manager_events'); if (savedEvents) scheduleEvents = JSON.parse(savedEvents); else scheduleEvents = [];
+        syncOfficialEventPresets(false);
         loadQuickTimers(); loadLayout();
 
         let md = localStorage.getItem('aion2_mission_data');
-        if (md) { missionData = JSON.parse(md); }
+        if (md) {
+            missionData = JSON.parse(md);
+        }
+        syncOfficialMissionPresets(false);
 
         let dd = localStorage.getItem('aion2_damage_dungeons');
         if (dd) {
@@ -1742,6 +1866,7 @@
         } else {
             damageDungeons = [];
         }
+        syncOfficialDamagePresets(false);
 
         let saved = localStorage.getItem('aion2_manager_data');
         const savedMembership = localStorage.getItem('aion2_membership');
@@ -1846,6 +1971,7 @@
             } 
         } 
         customTasks.forEach(task => { if (task.reset === 'daily') { for(let i=0; i<charNames.length; i++) { if(charData[i] && charData[i].custom) charData[i].custom[task.name] = 0; } } }); 
+        resetMissionsByType('daily');
         renderCommonData(); 
     }
     
@@ -1859,6 +1985,7 @@
                 commonData.shirei = false; 
                 commonData.abyss = false; 
                 for(let i=0; i<charNames.length; i++) { if(charData[i]) charData[i].kakusei = false; } customTasks.forEach(task => { if (task.reset === 'weekly') { for(let i=0; i<charNames.length; i++) { if(charData[i] && charData[i].custom) charData[i].custom[task.name] = 0; } } }); 
+                resetMissionsByType('weekly');
             } 
             lastUpdateDate = now.toISOString(); saveData(); renderCharTable(); 
         } 
@@ -1873,6 +2000,7 @@
             commonData.shirei = false; commonData.abyss = false; 
             for(let i=0; i<charNames.length; i++) { if(charData[i]) charData[i].kakusei = false; } 
             customTasks.forEach(task => { if (task.reset === 'weekly') { for(let i=0; i<charNames.length; i++) { if(charData[i] && charData[i].custom) charData[i].custom[task.name] = 0; } } }); 
+            resetMissionsByType('weekly');
             lastUpdateDate = new Date().toISOString(); renderCommonData(); saveData(); renderCharTable(); 
         } 
     }
@@ -2331,8 +2459,20 @@
     function toggleEvTypeInputs() { const type = document.getElementById('evType').value; document.getElementById('evInputHourly').classList.toggle('hide', type !== 'hourly'); document.getElementById('evInputDaily').classList.toggle('hide', type !== 'daily'); document.getElementById('evInputWeekly').classList.toggle('hide', type !== 'weekly'); }
     function editEvent(id) { const ev = scheduleEvents.find(e => e.id === id); if(!ev) return; editingEventId = id; document.getElementById('evFormTitle').innerText = "✍️ イベントを編集"; document.getElementById('evAddBtn').innerText = "🔄 更新する"; document.getElementById('evCancelBtn').style.display = "inline-block"; document.getElementById('evName').value = ev.name; document.getElementById('evType').value = ev.type; document.getElementById('evNotifyMin').value = ev.notifyMin; document.getElementById('evText').value = ev.text || ""; toggleEvTypeInputs(); if (ev.type === 'hourly') { document.getElementById('evMin').value = ev.min; } else if (ev.type === 'daily') { document.getElementById('evTimeDaily').value = Array.isArray(ev.time) ? ev.time.join(', ') : ev.time; } else if (ev.type === 'weekly') { document.getElementById('evDayOfWeek').value = ev.day; document.getElementById('evTimeWeekly').value = Array.isArray(ev.time) ? ev.time.join(', ') : ev.time; } }
     function resetEventForm() { editingEventId = null; document.getElementById('evFormTitle').innerText = "✨ 新規イベント追加"; document.getElementById('evAddBtn').innerText = "➕ 登録する"; document.getElementById('evCancelBtn').style.display = "none"; document.getElementById('evName').value = ''; document.getElementById('evText').value = ''; }
-    function addEvent() { const name = document.getElementById('evName').value.trim(); const type = document.getElementById('evType').value; const text = document.getElementById('evText').value.trim(); const notifyMin = parseInt(document.getElementById('evNotifyMin').value, 10); if(!name) return alert('イベント名を入力してください'); let newEv = { id: editingEventId || Date.now(), name: name, type: type, text: text, notifyMin: notifyMin }; if (type === 'hourly') { newEv.min = parseInt(document.getElementById('evMin').value, 10); if(isNaN(newEv.min) || newEv.min < 0 || newEv.min > 59) return alert('0～59分で指定してください'); } else if (type === 'daily') { const timesArr = document.getElementById('evTimeDaily').value.split(',').map(t => t.trim()).filter(t => t !== ""); if(timesArr.length === 0 || !timesArr.every(t => /^\d{1,2}:\d{2}$/.test(t))) return alert('時間は HH:MM 形式で入力してください'); newEv.time = timesArr; } else if (type === 'weekly') { newEv.day = parseInt(document.getElementById('evDayOfWeek').value, 10); const timesArr = document.getElementById('evTimeWeekly').value.split(',').map(t => t.trim()).filter(t => t !== ""); if(timesArr.length === 0 || !timesArr.every(t => /^\d{1,2}:\d{2}$/.test(t))) return alert('時間は HH:MM 形式で入力してください'); newEv.time = timesArr; } if (editingEventId) { const index = scheduleEvents.findIndex(e => e.id === editingEventId); if(index !== -1) scheduleEvents[index] = newEv; } else { scheduleEvents.push(newEv); } saveData(); renderEventList(); resetEventForm(); }
-    function deleteEvent(id) { if(!confirm('このイベントを削除してもよろしいですか？')) return; scheduleEvents = scheduleEvents.filter(e => e.id !== id); saveData(); renderEventList(); }
+    function addEvent() { const name = document.getElementById('evName').value.trim(); const type = document.getElementById('evType').value; const text = document.getElementById('evText').value.trim(); const notifyMin = parseInt(document.getElementById('evNotifyMin').value, 10); if(!name) return alert('イベント名を入力してください'); const prevEv = editingEventId ? scheduleEvents.find(e => e.id === editingEventId) : null; let newEv = { id: editingEventId || Date.now(), name: name, type: type, text: text, notifyMin: notifyMin, isUserAdded: editingEventId ? (prevEv ? !!prevEv.isUserAdded : false) : true }; if (type === 'hourly') { newEv.min = parseInt(document.getElementById('evMin').value, 10); if(isNaN(newEv.min) || newEv.min < 0 || newEv.min > 59) return alert('0～59分で指定してください'); } else if (type === 'daily') { const timesArr = document.getElementById('evTimeDaily').value.split(',').map(t => t.trim()).filter(t => t !== ""); if(timesArr.length === 0 || !timesArr.every(t => /^\d{1,2}:\d{2}$/.test(t))) return alert('時間は HH:MM 形式で入力してください'); newEv.time = timesArr; } else if (type === 'weekly') { newEv.day = parseInt(document.getElementById('evDayOfWeek').value, 10); const timesArr = document.getElementById('evTimeWeekly').value.split(',').map(t => t.trim()).filter(t => t !== ""); if(timesArr.length === 0 || !timesArr.every(t => /^\d{1,2}:\d{2}$/.test(t))) return alert('時間は HH:MM 形式で入力してください'); newEv.time = timesArr; } if (editingEventId) { const index = scheduleEvents.findIndex(e => e.id === editingEventId); if(index !== -1) scheduleEvents[index] = newEv; } else { scheduleEvents.push(newEv); } saveData(); renderEventList(); resetEventForm(); }
+    function deleteEvent(id) {
+        if(!confirm('このイベントを削除してもよろしいですか？')) return;
+        if (Array.isArray(window.AION2_EVENT_PRESETS) && window.AION2_EVENT_PRESETS.some(e => e.id === id)) {
+            const delList = JSON.parse(localStorage.getItem('aion2_deleted_event_presets') || '[]');
+            if (!delList.includes(id)) {
+                delList.push(id);
+                localStorage.setItem('aion2_deleted_event_presets', JSON.stringify(delList));
+            }
+        }
+        scheduleEvents = scheduleEvents.filter(e => e.id !== id);
+        saveData();
+        renderEventList();
+    }
     function renderEventList() { const container = document.getElementById('eventListContainer'); const days = ["日", "月", "火", "水", "木", "金", "土"]; if (scheduleEvents.length === 0) { container.innerHTML = '<div style="text-align:center; padding:10px; color:gray;">登録されているイベントはありません。</div>'; return; } container.innerHTML = scheduleEvents.map(ev => { let timingStr = ""; if (ev.type === 'hourly') timingStr = `毎時 ${String(ev.min).padStart(2,'0')}分`; else if (ev.type === 'daily') timingStr = `毎日 ${(Array.isArray(ev.time)?ev.time:[ev.time]).join(', ')}`; else if (ev.type === 'weekly') timingStr = `毎週${days[ev.day]}曜 ${(Array.isArray(ev.time)?ev.time:[ev.time]).join(', ')}`; return `<div class="event-item"><div><div style="font-weight:bold; color:var(--accent);">${ev.name}</div><div style="font-size:11px;">⏰ ${timingStr} (通知: ${ev.notifyMin === 0 ? 'ジャスト' : ev.notifyMin + '分前'})</div></div><div><button onclick="editEvent(${ev.id})" style="background:#0ea5e9; color:#fff; border:none; margin-right:4px;">編集</button><button onclick="deleteEvent(${ev.id})" style="background:var(--stamina-bg); color:var(--stamina-text); border:1px solid var(--stamina-text);">削除</button></div></div>`; }).join(''); }
     function getNextEventTarget(ev, now) { if (ev.type === 'hourly') { let target = new Date(now.getTime()); target.setMinutes(ev.min, 0, 0); if (target <= now) target.setHours(target.getHours() + 1); return target; } else if (ev.type === 'daily') { const timeArr = Array.isArray(ev.time) ? ev.time : [ev.time]; let nextTargets = timeArr.map(tStr => { const [h, m] = tStr.split(':').map(Number); let t = new Date(now.getTime()); t.setHours(h, m, 0, 0); if (t <= now) t.setDate(t.getDate() + 1); return t; }); return new Date(Math.min(...nextTargets.map(d => d.getTime()))); } else if (ev.type === 'weekly') { const timeArr = Array.isArray(ev.time) ? ev.time : [ev.time]; let nextTargets = timeArr.map(tStr => { let target = new Date(now.getTime()); const [h, m] = tStr.split(':').map(Number); target.setHours(h, m, 0, 0); const diffDays = (ev.day - target.getDay() + 7) % 7; target.setDate(target.getDate() + diffDays); if (diffDays === 0 && target <= now) { target.setDate(target.getDate() + 7); } return target; }); return new Date(Math.min(...nextTargets.map(d => d.getTime()))); } }
 
@@ -2370,7 +2510,21 @@
     function switchMissionPreset(id) { pushUndoState(); missionData.activePresetId = id; saveMissionData(); renderMissionSubTabs(); renderMissionTable(); }
     function createNewMissionPreset() { const n = prompt("新規プリセット名:"); if(n) { pushUndoState(); const newId = "p_" + Date.now(); missionData.presets.push({id: newId, name: n, missions: [], progress: {}}); missionData.activePresetId = newId; saveMissionData(); renderMissionPresetSelect(); switchMissionPreset(missionData.activePresetId); } }
     function renameCurrentMissionPreset() { const p = getPreset(); const n = prompt("プリセットの新しい名前を入力してください:", p.name); if(n && n.trim() !== "") { pushUndoState(); p.name = n.trim(); saveMissionData(); renderMissionPresetSelect(); } }
-    function deleteCurrentMissionPreset() { if(missionData.presets.length > 1 && confirm("現在のプリセットを削除しますか？")) { pushUndoState(); missionData.presets = missionData.presets.filter(p => p.id !== missionData.activePresetId); missionData.activePresetId = missionData.presets[0].id; saveMissionData(); renderMissionPresetSelect(); switchMissionPreset(missionData.activePresetId); } }
+    function deleteCurrentMissionPreset() {
+        if(missionData.presets.length > 1 && confirm("現在のプリセットを削除しますか？")) {
+            pushUndoState();
+            const deletedId = missionData.activePresetId;
+            if (Array.isArray(window.AION2_MISSION_PRESETS) && window.AION2_MISSION_PRESETS.some(p => p.id === deletedId)) {
+                if (!Array.isArray(missionData.deletedOfficialIds)) missionData.deletedOfficialIds = [];
+                if (!missionData.deletedOfficialIds.includes(deletedId)) missionData.deletedOfficialIds.push(deletedId);
+            }
+            missionData.presets = missionData.presets.filter(p => p.id !== deletedId);
+            missionData.activePresetId = missionData.presets[0].id;
+            saveMissionData();
+            renderMissionPresetSelect();
+            switchMissionPreset(missionData.activePresetId);
+        }
+    }
     
     function renderMissionSubTabs() { 
         const p = getPreset(); const cats = ["全件"]; 
@@ -2430,9 +2584,10 @@
                 h += `<tr class="draggable-row" draggable="true" ondragstart="handleDragStartMission(event, '${m.id}')" ondragend="handleDragEndMission(event)" ondragover="handleDragOverMission(event)" ondragleave="handleDragLeaveMission(event)" ondrop="handleDropMission(event, '${m.id}')">
                 <td style="text-align:left; padding: 6px 8px;">
                     <input type="text" value="${m.title}" onchange="updateMissionTitle('${m.id}', this.value)" style="width:100%; background:transparent; color:var(--accent); border:none; border-bottom:1px dashed var(--border-color); font-family:inherit; font-weight:bold; font-size:13px; margin-bottom:6px; text-align:left;">
-                    <div style="display:flex; gap:10px; align-items:center;">
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <div style="display:flex; align-items:center; gap:2px;"><span style="font-size:10px; opacity:0.8;">📁</span><input type="text" value="${m.category || '他'}" onchange="updateMissionCategory('${m.id}', this.value)" style="width:50px; font-size:10px; padding:1px; background:var(--input-bg); color:var(--text-main); border:1px solid var(--border-color); border-radius:3px; text-align:center;"></div>
                         <div style="display:flex; align-items:center; gap:2px;"><span style="font-size:10px; opacity:0.8;">👟</span><span style="font-size:10px;">全</span><input type="number" value="${m.maxStep}" min="1" onchange="updateMissionMaxStep('${m.id}', this.value)" style="width:30px; font-size:10px; padding:1px; background:var(--input-bg); color:var(--input-text); border:1px solid var(--border-color); border-radius:3px; text-align:center;"><span style="font-size:10px;">STEP</span></div>
+                        <div class="edit-control" style="display:flex; align-items:center; gap:2px;" title="毎日16:00 / 水曜16:00 の自動リセット設定"><span style="font-size:10px; opacity:0.8;">🔄</span><select onchange="updateMissionReset('${m.id}', this.value)" style="font-size:10px; padding:1px 2px; height:20px; width:auto;"><option value="none" ${(!m.reset || m.reset==='none')?'selected':''}>更新しない</option><option value="daily" ${m.reset==='daily'?'selected':''}>日毎</option><option value="weekly" ${m.reset==='weekly'?'selected':''}>週間</option></select></div>${(!isEditMode && m.reset === 'daily') ? '<span style="font-size:10px; color:var(--accent); opacity:0.85;">(日毎)</span>' : ((!isEditMode && m.reset === 'weekly') ? '<span style="font-size:10px; color:var(--overflow-text); opacity:0.85;">(週間)</span>' : '')}
                     </div>
                 </td>`;
                 charNames.forEach((_, i) => { 
@@ -2450,6 +2605,27 @@
     }
     
     function updateMissionTitle(id, newTitle) { pushUndoState(); const m = getPreset().missions.find(x => x.id === id); if(m) { m.title = newTitle; saveMissionData(); } }
+    function updateMissionReset(id, val) { pushUndoState(); const m = getPreset().missions.find(x => x.id === id); if(m) { m.reset = val; saveMissionData(); renderMissionTable(); } }
+    function resetMissionsByType(resetType) {
+        let changed = false;
+        missionData.presets.forEach(p => {
+            if (!p.missions || !p.progress) return;
+            p.missions.forEach(m => {
+                if (m.reset === resetType) {
+                    for (let i = 0; i < charNames.length; i++) {
+                        if (p.progress[i] && p.progress[i][m.id]) {
+                            p.progress[i][m.id] = 0;
+                            changed = true;
+                        }
+                    }
+                }
+            });
+        });
+        if (changed) {
+            saveMissionData();
+            if (activeTabId === 'mission' || isSplitMode) renderMissionTable();
+        }
+    }
     function updateMissionCategory(id, newCategory) { pushUndoState(); const m = getPreset().missions.find(x => x.id === id); if(m) { m.category = newCategory || '他'; saveMissionData(); renderMissionSubTabs(); renderMissionTable(); } }
     function updateMissionMaxStep(id, val) { pushUndoState(); const p = getPreset(), m = p.missions.find(x => x.id === id); if(m) { m.maxStep = Math.max(1, parseInt(val, 10) || 1); charNames.forEach((_, i) => { if (p.progress[i] && p.progress[i][id] > m.maxStep) p.progress[i][id] = m.maxStep; }); saveMissionData(); renderMissionTable(); } }
     function advanceMissionStep(id, i, d) { pushUndoState(); const p = getPreset(), m = p.missions.find(x => x.id === id); if(!m) return; if(!p.progress[i]) p.progress[i] = {}; p.progress[i][id] = calcClampedStep(p.progress[i][id] || 0, d > 0 ? 1 : -1, 0, m.maxStep); saveMissionData(); renderMissionTable(); }
@@ -2478,7 +2654,7 @@
         saveMissionData();
         renderMissionTable();
     }
-    function addManualMissionModal() { const n = prompt("ミッション名を入力"); if(n) { const c = prompt("カテゴリ名（アビス/超越 など）"); const s = prompt("STEP数 (半角数字)"); if(s) { pushUndoState(); getPreset().missions.push({id: "m_" + Date.now(), category: c || "全件", title: n, maxStep: Number(s) || 1}); saveMissionData(); renderMissionSubTabs(); renderMissionTable(); } } }
+    function addManualMissionModal() { const n = prompt("ミッション名を入力"); if(n) { const c = prompt("カテゴリ名（アビス/超越 など）"); const s = prompt("STEP数 (半角数字)"); if(s) { pushUndoState(); getPreset().missions.push({id: "m_" + Date.now(), category: c || "全件", title: n, maxStep: Number(s) || 1, reset: "none", isUserAdded: true}); saveMissionData(); renderMissionSubTabs(); renderMissionTable(); } } }
 
     function saveDamageData() {
         localStorage.setItem('aion2_damage_dungeons', JSON.stringify(damageDungeons));
@@ -2523,6 +2699,13 @@
     function deleteDamageDungeon(dId) {
         if (!confirm("このダンジョンの記録をまるごと削除してもいいかな？")) return;
         pushUndoState();
+        if (Array.isArray(window.AION2_DAMAGE_PRESETS) && window.AION2_DAMAGE_PRESETS.some(d => d.id === dId)) {
+            const delList = JSON.parse(localStorage.getItem('aion2_deleted_damage_presets') || '[]');
+            if (!delList.includes(dId)) {
+                delList.push(dId);
+                localStorage.setItem('aion2_deleted_damage_presets', JSON.stringify(delList));
+            }
+        }
         damageDungeons = damageDungeons.filter(x => x.id !== dId);
         if (activeDamageDungeonId === dId) activeDamageDungeonId = "all";
         saveDamageData();
@@ -2543,7 +2726,8 @@
             id: 'b_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
             name: `ボス${d.bosses.length + 1}`,
             maxHp: 10000000,
-            myDmg: 0
+            myDmg: 0,
+            isUserAdded: true
         });
         saveDamageData();
         renderDamageDungeons();
@@ -2699,8 +2883,8 @@
         let thHtml = `<thead><tr>
             <th style="text-align:left; padding: 4px 8px;">ボス名</th>
             <th class="edit-control" style="padding: 4px 8px;">最大HP設定</th>
-            <th style="padding: 4px 8px;">自分の総ダメージ</th>
-            <th style="padding: 4px 8px;">割合 (%)</th>
+            <th style="padding: 4px 8px;">ゲージ操作 (マウス完結)</th>
+            <th style="padding: 4px 8px;">自分の総ダメージ / 割合</th>
             <th class="edit-control" style="width:36px; padding: 4px;">削除</th>
         </tr></thead><tbody>`;
 
@@ -2708,34 +2892,40 @@
             thHtml += `<tr><td colspan="5" style="padding:16px; color:gray;">ボスが登録されていません。「✏️ 編集モード」から「➕ ボス追加」を押してね！</td></tr>`;
         } else {
             bossRows.forEach(({ dungeon, boss }) => {
-                const pct = boss.maxHp > 0 ? ((boss.myDmg / boss.maxHp) * 100) : 0;
+                const maxHp = Math.max(1, boss.maxHp || 1);
+                const myDmg = Math.max(0, boss.myDmg || 0);
+                const pct = boss.maxHp > 0 ? ((myDmg / boss.maxHp) * 100) : 0;
                 const barW = Math.min(100, Math.max(0, pct));
+                const stepVal = Math.max(1, Math.floor(maxHp / 1000));
                 const dungeonBadge = activeDamageDungeonId === "all"
                     ? `<span style="font-size:10px; background:var(--bg-th); color:var(--text-th); padding:1px 5px; border-radius:4px; margin-right:5px;">${dungeon.name}</span>`
                     : '';
 
                 thHtml += `<tr class="draggable-row" draggable="true" ondragstart="handleDragStartDamageBoss(event, '${dungeon.id}', '${boss.id}')" ondragend="handleDragEndDamageBoss(event)" ondragover="handleDragOverDamageBoss(event, '${dungeon.id}')" ondragleave="handleDragLeaveDamageBoss(event)" ondrop="handleDropDamageBoss(event, '${dungeon.id}', '${boss.id}')">
-                    <td style="text-align:left; padding: 3px 8px;">
+                    <td style="text-align:left; padding: 4px 8px;">
                         ${dungeonBadge}
                         <span class="char-name-input" style="width:auto; display:inline;">${boss.name}</span>
                         <span style="font-size:10px; opacity:0.65; margin-left:6px;">(HP: ${(boss.maxHp || 0).toLocaleString()})</span>
                         <input type="text" class="edit-control" value="${boss.name}" onchange="updateDamageBossField('${dungeon.id}', '${boss.id}', 'name', this.value)" onfocus="this.closest('tr').draggable=false" onblur="this.closest('tr').draggable=true" style="width:110px; text-align:left; margin-left:4px;" placeholder="ボス名">
                     </td>
-                    <td class="edit-control" style="padding: 3px 8px;">
+                    <td class="edit-control" style="padding: 4px 8px;">
                         <input type="text" class="dmg-num-input" value="${(boss.maxHp || 0).toLocaleString()}" onchange="updateDamageBossField('${dungeon.id}', '${boss.id}', 'maxHp', this.value)" onfocus="this.closest('tr').draggable=false; this.select();" onblur="this.closest('tr').draggable=true">
                     </td>
-                    <td style="padding: 3px 8px;">
-                        <input type="text" class="dmg-num-input" value="${(boss.myDmg || 0).toLocaleString()}" onchange="updateDamageBossField('${dungeon.id}', '${boss.id}', 'myDmg', this.value)" onfocus="this.closest('tr').draggable=false; this.select();" onblur="this.closest('tr').draggable=true">
-                    </td>
-                    <td style="min-width:95px; padding: 3px 8px;">
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                            <span class="dmg-pct-text" style="font-size:13px;">${pct.toFixed(2)}%</span>
-                            <div class="dmg-bar-bg" style="width:60px; height:8px; margin-top:0;">
-                                <div class="dmg-bar-fill" style="width:${barW}%;"></div>
+                    <td style="padding: 4px 8px;" onmouseenter="this.closest('tr').draggable=false" onmouseleave="this.closest('tr').draggable=true">
+                        <div class="dmg-slider-wrap">
+                            <div class="dmg-slider-row">
+                                <input type="range" id="dmg-slider-${boss.id}" class="dmg-slider" min="0" max="${maxHp}" step="${stepVal}" value="${Math.min(maxHp, myDmg)}" style="background: linear-gradient(to right, var(--accent) ${barW}%, rgba(0,0,0,0.45) ${barW}%);" oninput="previewDamageSlider('${dungeon.id}', '${boss.id}', this.value)" onchange="commitDamageSlider('${dungeon.id}', '${boss.id}', this.value)" onwheel="handleDamageWheel(event, '${dungeon.id}', '${boss.id}')">
                             </div>
+
                         </div>
                     </td>
-                    <td class="edit-control" style="padding: 3px 4px;">
+                    <td style="min-width:150px; padding: 4px 8px;">
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                            <span id="dmg-pct-${boss.id}" class="dmg-pct-text" style="font-size:14px; min-width:58px; text-align:right;">${pct.toFixed(1)}%</span>
+                            <input type="text" id="dmg-input-${boss.id}" class="dmg-num-input" style="width:95px !important; font-size:12px !important;" value="${myDmg.toLocaleString()}" onchange="updateDamageBossField('${dungeon.id}', '${boss.id}', 'myDmg', this.value)" onfocus="this.closest('tr').draggable=false; this.select();" onblur="this.closest('tr').draggable=true">
+                        </div>
+                    </td>
+                    <td class="edit-control" style="padding: 4px 4px;">
                         <button onclick="deleteDamageBoss('${dungeon.id}', '${boss.id}')" class="stamina-btn">✕</button>
                     </td>
                 </tr>`;
@@ -3015,6 +3205,429 @@ if (upcomingEvents.length > 1) {
 alertBar.innerText = `🔜 ${eventNames} (${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')})`; if (minDiffMs <= 5 * 60000) { alertBar.style.color = "var(--stamina-text)"; alertBar.style.borderColor = "var(--stamina-border)"; } else { alertBar.style.color = "var(--accent)"; alertBar.style.borderColor = "var(--accent)"; } } else { alertBar.classList.add('hide'); }
         }
     }, 1000);
+
+    function previewDamageSlider(dId, bId, rawVal) {
+        const d = damageDungeons.find(x => x.id === dId);
+        if (!d) return;
+        const b = d.bosses.find(x => x.id === bId);
+        if (!b) return;
+        const val = Math.max(0, Math.round(Number(rawVal) || 0));
+        const maxHp = Math.max(1, b.maxHp || 1);
+        const pct = b.maxHp > 0 ? ((val / b.maxHp) * 100) : 0;
+        const barW = Math.min(100, Math.max(0, pct));
+
+        const sliderEl = document.getElementById(`dmg-slider-${bId}`);
+        const pctEl = document.getElementById(`dmg-pct-${bId}`);
+        const inputEl = document.getElementById(`dmg-input-${bId}`);
+        if (sliderEl) sliderEl.style.background = `linear-gradient(to right, var(--accent) ${barW}%, rgba(0,0,0,0.45) ${barW}%)`;
+        if (pctEl) pctEl.innerText = `${pct.toFixed(1)}%`;
+        if (inputEl && document.activeElement !== inputEl) inputEl.value = val.toLocaleString();
+    }
+
+    function commitDamageSlider(dId, bId, rawVal) {
+        const d = damageDungeons.find(x => x.id === dId);
+        if (!d) return;
+        const b = d.bosses.find(x => x.id === bId);
+        if (!b) return;
+        pushUndoState();
+        b.myDmg = Math.max(0, Math.round(Number(rawVal) || 0));
+        saveDamageData();
+        previewDamageSlider(dId, bId, b.myDmg);
+    }
+
+    function nudgeDamagePct(dId, bId, deltaPct) {
+        const d = damageDungeons.find(x => x.id === dId);
+        if (!d) return;
+        const b = d.bosses.find(x => x.id === bId);
+        if (!b) return;
+        pushUndoState();
+        const maxHp = Math.max(1, b.maxHp || 1);
+        const deltaDmg = Math.round(maxHp * (deltaPct / 100));
+        b.myDmg = Math.min(maxHp, Math.max(0, (b.myDmg || 0) + deltaDmg));
+        saveDamageData();
+        renderDamageDungeons();
+    }
+
+    function handleDamageWheel(e, dId, bId) {
+        e.preventDefault();
+        const deltaPct = e.deltaY < 0 ? 1 : -1;
+        nudgeDamagePct(dId, bId, deltaPct);
+    }
+
+    function syncOfficialMissionPresets(includeDeleted = false) {
+        if (!Array.isArray(window.AION2_MISSION_PRESETS) || window.AION2_MISSION_PRESETS.length === 0) return false;
+        if (!missionData || !Array.isArray(missionData.presets)) {
+            missionData = { activePresetId: "", presets: [], deletedOfficialIds: [] };
+        }
+        if (includeDeleted) {
+            missionData.deletedOfficialIds = [];
+        }
+        const deletedIds = new Set(missionData.deletedOfficialIds || []);
+        let changed = false;
+
+        window.AION2_MISSION_PRESETS.forEach(offPreset => {
+            if (!offPreset || !offPreset.id) return;
+            if (!includeDeleted && deletedIds.has(offPreset.id)) return;
+
+            const existing = missionData.presets.find(p => p.id === offPreset.id);
+            if (!existing) {
+                const cloned = JSON.parse(JSON.stringify(offPreset));
+                if (!cloned.progress) cloned.progress = {};
+                missionData.presets.push(cloned);
+                changed = true;
+            } else {
+                if (existing.name !== offPreset.name) {
+                    existing.name = offPreset.name;
+                    changed = true;
+                }
+                const oldMissions = Array.isArray(existing.missions) ? existing.missions : [];
+                const offMissions = Array.isArray(offPreset.missions) ? offPreset.missions : [];
+                const offMissionIds = new Set(offMissions.map(m => m.id));
+                const userAddedMissions = oldMissions.filter(m => m.isUserAdded && !offMissionIds.has(m.id));
+
+                const mergedMissions = offMissions.map(om => ({
+                    id: om.id,
+                    category: om.category || "全件",
+                    title: om.title,
+                    maxStep: om.maxStep || 1,
+                    reset: om.reset || "none"
+                })).concat(userAddedMissions);
+
+                if (JSON.stringify(oldMissions) !== JSON.stringify(mergedMissions)) {
+                    existing.missions = mergedMissions;
+                    changed = true;
+                }
+                if (existing.progress) {
+                    mergedMissions.forEach(m => {
+                        for (const charIdx in existing.progress) {
+                            if (existing.progress[charIdx] && existing.progress[charIdx][m.id] > m.maxStep) {
+                                existing.progress[charIdx][m.id] = m.maxStep;
+                                changed = true;
+                            }
+                        }
+                    });
+                }
+            }
+        });
+
+        if (!missionData.activePresetId || !missionData.presets.some(p => p.id === missionData.activePresetId)) {
+            if (missionData.presets.length > 0) {
+                missionData.activePresetId = missionData.presets[0].id;
+                changed = true;
+            }
+        }
+        if (changed) saveMissionData();
+        return changed;
+    }
+
+    function syncOfficialDamagePresets(includeDeleted = false) {
+        if (!Array.isArray(window.AION2_DAMAGE_PRESETS) || window.AION2_DAMAGE_PRESETS.length === 0) return false;
+        if (!Array.isArray(damageDungeons)) damageDungeons = [];
+        if (includeDeleted) {
+            localStorage.removeItem('aion2_deleted_damage_presets');
+        }
+        const deletedIds = new Set(JSON.parse(localStorage.getItem('aion2_deleted_damage_presets') || '[]'));
+        let changed = false;
+
+        window.AION2_DAMAGE_PRESETS.forEach(offDungeon => {
+            if (!offDungeon || !offDungeon.id) return;
+            if (!includeDeleted && deletedIds.has(offDungeon.id)) return;
+
+            const existing = damageDungeons.find(d => d.id === offDungeon.id);
+            if (!existing) {
+                damageDungeons.push(JSON.parse(JSON.stringify(offDungeon)));
+                changed = true;
+            } else {
+                if (existing.name !== offDungeon.name) {
+                    existing.name = offDungeon.name;
+                    changed = true;
+                }
+                const oldBosses = Array.isArray(existing.bosses) ? existing.bosses : [];
+                const offBosses = Array.isArray(offDungeon.bosses) ? offDungeon.bosses : [];
+                const offBossIds = new Set(offBosses.map(b => b.id));
+                const userAddedBosses = oldBosses.filter(b => b.isUserAdded && !offBossIds.has(b.id));
+
+                const mergedBosses = offBosses.map(ob => {
+                    const prevBoss = oldBosses.find(b => b.id === ob.id);
+                    const prevDmg = prevBoss ? (prevBoss.myDmg || 0) : 0;
+                    return {
+                        id: ob.id,
+                        name: ob.name,
+                        maxHp: ob.maxHp || 10000000,
+                        myDmg: Math.min(ob.maxHp || 10000000, prevDmg)
+                    };
+                }).concat(userAddedBosses);
+
+                if (JSON.stringify(oldBosses) !== JSON.stringify(mergedBosses)) {
+                    existing.bosses = mergedBosses;
+                    changed = true;
+                }
+            }
+        });
+
+        if (changed) saveDamageData();
+        return changed;
+    }
+
+    function loadDefaultMissionPresets() {
+        if (!Array.isArray(window.AION2_MISSION_PRESETS) || window.AION2_MISSION_PRESETS.length === 0) {
+            return alert("mission_presets.js に初期ミッションプリセットが見つかりませんでした。");
+        }
+        if (!confirm("mission_presets.js から最新の初期プリセットを取り込みますか？\n（※進行状況や自作プリセットは保持されます）")) return;
+        pushUndoState();
+        syncOfficialMissionPresets(true);
+        renderMissionPresetSelect();
+        renderMissionSubTabs();
+        renderMissionTable();
+    }
+
+    function loadDefaultDamagePresets() {
+        if (!Array.isArray(window.AION2_DAMAGE_PRESETS)) {
+            return alert("damage_presets.js に初期ダメージ計算プリセットが見つかりませんでした。");
+        }
+        if (!confirm("damage_presets.js から最新の初期ダンジョンを取り込みますか？\n（※入力済みのダメージや自作ダンジョンは保持されます）")) return;
+        pushUndoState();
+        syncOfficialDamagePresets(true);
+        renderDamageDungeons();
+    }
+
+    function copyTextToClipboard(text, targetElId, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => alert(successMsg));
+        } else {
+            const ta = document.getElementById(targetElId);
+            if (ta) {
+                ta.select();
+                document.execCommand('copy');
+                alert(successMsg);
+            }
+        }
+    }
+
+    function downloadJsFile(filename, text) {
+        const blob = new Blob([text], { type: 'application/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    // --- ミッションプリセット出力 ---
+    function openMissionPresetExportModal() {
+        if (IS_PUBLIC_MODE) return;
+        const container = document.getElementById('missionExportPresetChecklist');
+        const presets = missionData.presets || [];
+        container.innerHTML = presets.map(p => {
+            const checked = (p.id === missionData.activePresetId) ? 'checked' : '';
+            return `<label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; background:var(--bg-td); border:1px solid var(--border-color); padding:3px 8px; border-radius:4px; font-size:11px;">
+                <input type="checkbox" class="mission-export-cb" value="${p.id}" ${checked} onchange="refreshMissionPresetExportPreview()">
+                <span>${p.name} (${(p.missions || []).length}件)</span>
+            </label>`;
+        }).join('');
+        refreshMissionPresetExportPreview();
+        document.getElementById('missionPresetExportModal').classList.remove('hide');
+    }
+
+    function closeMissionPresetExportModal() {
+        document.getElementById('missionPresetExportModal').classList.add('hide');
+    }
+
+    function selectMissionExportPresets(mode) {
+        document.querySelectorAll('.mission-export-cb').forEach(cb => {
+            if (mode === 'all') cb.checked = true;
+            else if (mode === 'none') cb.checked = false;
+            else if (mode === 'current') cb.checked = (cb.value === missionData.activePresetId);
+        });
+        refreshMissionPresetExportPreview();
+    }
+
+    function getSelectedCleanMissionPresets() {
+        const selectedIds = new Set(Array.from(document.querySelectorAll('.mission-export-cb:checked')).map(cb => cb.value));
+        return JSON.parse(JSON.stringify(missionData.presets || []))
+            .filter(p => selectedIds.has(p.id))
+            .map(p => {
+                p.progress = {};
+                if (Array.isArray(p.missions)) {
+                    p.missions = p.missions.map(m => ({
+                        id: m.id,
+                        category: m.category || "全件",
+                        title: m.title,
+                        maxStep: m.maxStep || 1,
+                        reset: m.reset || "none"
+                    }));
+                }
+                return p;
+            });
+    }
+
+    function buildMissionPresetJsString() {
+        const outMissions = getSelectedCleanMissionPresets();
+        return "// AION2 日課・週課マネージャー ミッション初期プリセット設定ファイル\n" +
+               "// HTMLファイルと同じフォルダに mission_presets.js として保存してください。\n" +
+               "window.AION2_MISSION_PRESETS = " + JSON.stringify(outMissions, null, 4) + ";\n";
+    }
+
+    function refreshMissionPresetExportPreview() {
+        document.getElementById('missionPresetExportPreview').value = buildMissionPresetJsString();
+    }
+
+    function copyMissionPresetAppendSnippet() {
+        const outMissions = getSelectedCleanMissionPresets();
+        if (outMissions.length === 0) return alert("出力するプリセットを1つ以上選択してください。");
+        const snippet = outMissions.map(p => JSON.stringify(p, null, 4)).join(",\n");
+        copyTextToClipboard(snippet, null, "追記用のプリセットコードをコピーしました！\n既存の mission_presets.js の配列 [ ... ] 内に貼り付けて追加できます。");
+    }
+
+    function copyMissionPresetExportCode() {
+        copyTextToClipboard(buildMissionPresetJsString(), 'missionPresetExportPreview', "mission_presets.js のコードをコピーしました！");
+    }
+
+    function downloadMissionPresetExportFile() {
+        downloadJsFile('mission_presets.js', buildMissionPresetJsString());
+    }
+
+    // --- ダメージ計算プリセット出力 ---
+    function openDamagePresetExportModal() {
+        if (IS_PUBLIC_MODE) return;
+        document.getElementById('damagePresetExportPreview').value = buildDamagePresetJsString();
+        document.getElementById('damagePresetExportModal').classList.remove('hide');
+    }
+
+    function closeDamagePresetExportModal() {
+        document.getElementById('damagePresetExportModal').classList.add('hide');
+    }
+
+    function buildDamagePresetJsString() {
+        const outDamage = JSON.parse(JSON.stringify(damageDungeons || [])).map(d => {
+            if (Array.isArray(d.bosses)) {
+                d.bosses = d.bosses.map(b => ({
+                    id: b.id,
+                    name: b.name,
+                    maxHp: b.maxHp || 10000000,
+                    myDmg: 0
+                }));
+            }
+            return d;
+        });
+        return "// AION2 日課・週課マネージャー ダメージ計算初期プリセット設定ファイル\n" +
+               "// HTMLファイルと同じフォルダに damage_presets.js として保存してください。\n" +
+               "window.AION2_DAMAGE_PRESETS = " + JSON.stringify(outDamage, null, 4) + ";\n";
+    }
+
+    function copyDamagePresetExportCode() {
+        copyTextToClipboard(buildDamagePresetJsString(), 'damagePresetExportPreview', "damage_presets.js のコードをコピーしました！");
+    }
+
+    function downloadDamagePresetExportFile() {
+        downloadJsFile('damage_presets.js', buildDamagePresetJsString());
+    }
+
+    // --- イベントプリセット同期＆出力 ---
+    function syncOfficialEventPresets(includeDeleted = false) {
+        if (!Array.isArray(window.AION2_EVENT_PRESETS) || window.AION2_EVENT_PRESETS.length === 0) return false;
+        if (!Array.isArray(scheduleEvents)) scheduleEvents = [];
+        if (includeDeleted) {
+            localStorage.removeItem('aion2_deleted_event_presets');
+        }
+        const deletedIds = new Set(JSON.parse(localStorage.getItem('aion2_deleted_event_presets') || '[]'));
+        let changed = false;
+
+        window.AION2_EVENT_PRESETS.forEach(offEv => {
+            if (!offEv || offEv.id === undefined) return;
+            if (!includeDeleted && deletedIds.has(offEv.id)) return;
+
+            const existingIdx = scheduleEvents.findIndex(e => e.id === offEv.id);
+            if (existingIdx === -1) {
+                scheduleEvents.push(JSON.parse(JSON.stringify(offEv)));
+                changed = true;
+            } else {
+                const cloned = JSON.parse(JSON.stringify(offEv));
+                if (JSON.stringify(scheduleEvents[existingIdx]) !== JSON.stringify(cloned)) {
+                    scheduleEvents[existingIdx] = cloned;
+                    changed = true;
+                }
+            }
+        });
+
+        if (changed) saveData();
+        return changed;
+    }
+
+    function loadDefaultEventPresets() {
+        if (!Array.isArray(window.AION2_EVENT_PRESETS) || window.AION2_EVENT_PRESETS.length === 0) {
+            return alert("event_presets.js に初期イベントプリセットが見つかりませんでした。");
+        }
+        if (!confirm("event_presets.js から最新の初期イベントを取り込みますか？\n（※自分で追加したイベントは保持されます）")) return;
+        syncOfficialEventPresets(true);
+        renderEventList();
+    }
+
+    function openEventPresetExportModal() {
+        if (IS_PUBLIC_MODE) return;
+        const container = document.getElementById('eventExportPresetChecklist');
+        const events = scheduleEvents || [];
+        container.innerHTML = events.length === 0
+            ? '<span style="font-size:11px; color:gray;">登録されているイベントがありません</span>'
+            : events.map(ev => `
+                <label style="display:inline-flex; align-items:center; gap:4px; cursor:pointer; background:var(--bg-td); border:1px solid var(--border-color); padding:3px 8px; border-radius:4px; font-size:11px;">
+                    <input type="checkbox" class="event-export-cb" value="${String(ev.id)}" checked onchange="refreshEventPresetExportPreview()">
+                    <span>${ev.name}</span>
+                </label>
+            `).join('');
+        refreshEventPresetExportPreview();
+        document.getElementById('eventPresetExportModal').classList.remove('hide');
+    }
+
+    function closeEventPresetExportModal() {
+        document.getElementById('eventPresetExportModal').classList.add('hide');
+    }
+
+    function selectEventExportPresets(mode) {
+        document.querySelectorAll('.event-export-cb').forEach(cb => {
+            cb.checked = (mode === 'all');
+        });
+        refreshEventPresetExportPreview();
+    }
+
+    function getSelectedCleanEventPresets() {
+        const selectedIds = new Set(Array.from(document.querySelectorAll('.event-export-cb:checked')).map(cb => cb.value));
+        return JSON.parse(JSON.stringify(scheduleEvents || []))
+            .filter(ev => selectedIds.has(String(ev.id)))
+            .map(ev => {
+                delete ev.isUserAdded;
+                return ev;
+            });
+    }
+
+    function buildEventPresetJsString() {
+        const outEvents = getSelectedCleanEventPresets();
+        return "// AION2 日課・週課マネージャー イベント初期プリセット設定ファイル\n" +
+               "// HTMLファイルと同じフォルダに event_presets.js として保存してください。\n" +
+               "window.AION2_EVENT_PRESETS = " + JSON.stringify(outEvents, null, 4) + ";\n";
+    }
+
+    function refreshEventPresetExportPreview() {
+        document.getElementById('eventPresetExportPreview').value = buildEventPresetJsString();
+    }
+
+    function copyEventPresetAppendSnippet() {
+        const outEvents = getSelectedCleanEventPresets();
+        if (outEvents.length === 0) return alert("出力するイベントを1つ以上選択してください。");
+        const snippet = outEvents.map(ev => JSON.stringify(ev, null, 4)).join(",\n");
+        copyTextToClipboard(snippet, null, "追記用のイベントコードをコピーしました！\n既存の event_presets.js の配列 [ ... ] 内に貼り付けて追加できます。");
+    }
+
+    function copyEventPresetExportCode() {
+        copyTextToClipboard(buildEventPresetJsString(), 'eventPresetExportPreview', "event_presets.js のコードをコピーしました！");
+    }
+
+    function downloadEventPresetExportFile() {
+        downloadJsFile('event_presets.js', buildEventPresetJsString());
+    }
 
     function openHelpModal() { document.getElementById('helpModal').classList.remove('hide'); }
     function closeHelpModal() { document.getElementById('helpModal').classList.add('hide'); }
